@@ -10,18 +10,19 @@ const columns = [
     title: 'Solutions',
     links: [
       { label: 'In-Vitro Diagnostics', href: '/products?category=in-vitro-diagnostics' },
-      { label: 'Critical Care', href: '/products?category=critical-care' },
-      { label: 'Laboratory', href: '/products?category=laboratory' },
-      { label: 'Consumables', href: '/products?category=consumables' },
+      { label: 'Surgical & Theatre', href: '/products?category=surgical-theatre' },
+      { label: 'Medical Equipment', href: '/products?category=medical-equipment' },
+      { label: 'Medical Consumables', href: '/products?category=medical-consumables' },
+      { label: 'Rapid Diagnostics', href: '/products?category=rapid-diagnostics' },
     ],
   },
   {
     title: 'Services',
     links: [
-      { label: 'Equipment Sales', href: '/services' },
-      { label: 'Installation', href: '/support' },
-      { label: 'Repairs & Parts', href: '/support' },
-      { label: 'Training', href: '/services' },
+      { label: 'Equipment Sales', href: '/services#services' },
+      { label: 'Installation', href: '/services#services' },
+      { label: 'Repairs & Parts', href: '/support#request' },
+      { label: 'Training', href: '/services#services' },
     ],
   },
   {
