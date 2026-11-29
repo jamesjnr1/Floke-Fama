@@ -10,6 +10,17 @@ import { useEffect } from 'react';
  */
 export function SiteErrorView({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
+    // The page was opened before the site was updated, so its forms point at the old version: load the new version
+    // once instead of showing an error (at most once a minute, so it can't loop if that wasn't the cause)
+    if (/Server Action|older or newer deployment/i.test(error.message)) {
+      try {
+        if (Date.now() - Number(sessionStorage.getItem('ff-reloaded') ?? 0) > 60_000) {
+          sessionStorage.setItem('ff-reloaded', String(Date.now()));
+          location.reload();
+          return;
+        }
+      } catch {}
+    }
     if (error.digest) return;
     fetch('/api/site-error', {
       method: 'POST',
