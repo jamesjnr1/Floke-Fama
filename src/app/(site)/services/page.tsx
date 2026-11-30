@@ -8,7 +8,7 @@ import { PhotoGallery } from '@/components/media/photo-gallery';
 import { getSite } from '@/lib/site';
 
 export const metadata: Metadata = {
-  title: 'Products & Services',
+  title: 'Medical Equipment Sales, Installation & Repairs',
   description: 'Medical equipment sales, installation, maintenance, calibration, repairs and training, from the official distributor of Mindray.',
   alternates: { canonical: '/services' },
 };

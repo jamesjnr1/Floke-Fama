@@ -7,7 +7,7 @@ import { getCategories, getProducts } from '@/lib/data';
 import type { Product } from '@/lib/types';
 
 export const metadata: Metadata = {
-  title: 'Medical Equipment & Laboratory Catalogue',
+  title: 'Medical & Laboratory Equipment in Ghana',
   description: 'Search Flokefama’s catalogue of Mindray analysers, patient monitoring, laboratory equipment, hospital equipment and reagents, supplied and serviced across Ghana.',
   alternates: { canonical: '/products' },
 };
