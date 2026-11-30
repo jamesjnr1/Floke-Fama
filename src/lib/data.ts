@@ -5,7 +5,7 @@ import * as seed from '@/data/seed';
 import { queries, sanity } from '@/lib/sanity';
 import type { Category, EventItem, Metric, Milestone, Product } from '@/lib/types';
 import { leadRank } from '@/data/shop-lead';
-import { categoryOf, newCategorySlugs, retiredCategorySlugs } from '@/lib/categories';
+import { categoryOf, retiredCategorySlugs } from '@/lib/categories';
 import { tidyProduct } from '@/lib/product-names';
 
 /**
@@ -27,10 +27,16 @@ async function fromCms<T>(query: string, fallback: T, params: Record<string, str
 }
 
 /** The CEO's five categories; the Studio's list until it has been updated to them. */
+/**
+ * The shop's five categories, in the site's order and with its own photos (the Studio has no category photos). The
+ * name, short label, description and icon come from the Studio when it has that category, so they can be edited there.
+ */
 export const getCategories = cache(async () => {
   const cms = await fromCms<Category[]>(queries.categories, seed.categories);
-  // The earlier categories may still be in the Studio after the import; their products now sit in the new ones
-  return newCategorySlugs.every((s) => cms.some((c) => c.slug === s)) ? cms.filter((c) => !retiredCategorySlugs.includes(c.slug)) : seed.categories;
+  return seed.categories.map((c) => {
+    const s = cms.find((x) => x.slug === c.slug && !retiredCategorySlugs.includes(x.slug));
+    return s ? { ...c, title: s.title || c.title, short: s.short || c.short, description: s.description || c.description, icon: s.icon || c.icon } : c;
+  });
 });
 const recategorise = (p: Product): Product => tidyProduct({ ...p, category: categoryOf(p.slug, p.category) });
 // Featured first, then A to Z by the name as shown (the Studio sorts by its own names, some still in the old style)
