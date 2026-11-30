@@ -1,0 +1,36 @@
+# Puts the Sanity Studio (studio/) live at https://flokefama.sanity.studio whenever it changes on main, or when run
+# by hand (Actions → Deploy Sanity Studio → Run workflow). Needs the repository secret SANITY_AUTH_TOKEN: a Sanity
+# token with the Editor role for the Flokefama project (sanity.io/manage → project → API → Tokens).
+name: Deploy Sanity Studio
+
+on:
+  push:
+    branches: [main]
+    paths: ['studio/**']
+  workflow_dispatch:
+
+concurrency:
+  group: studio-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+      - run: npm ci
+      - name: Deploy
+        run: |
+          if [ -z "$SANITY_AUTH_TOKEN" ]; then echo "::error::Add the repository secret SANITY_AUTH_TOKEN (Settings → Secrets and variables → Actions)"; exit 1; fi
+          npx sanity deploy -y
+        env:
+          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
+          SANITY_STUDIO_PROJECT_ID: wq2wc7i8
