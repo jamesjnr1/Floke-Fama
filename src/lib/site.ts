@@ -25,6 +25,7 @@ const query = `*[_id == "siteContent"][0]{
   purpose[]{ label, icon, text }, coreValues[]{ title, icon, text }, servicesInBrief[]{ title, icon, text },
   whyChoose[]{ title, icon, body },
   awards[]{ _key, title, year, body, alt, "image": image.asset->url },
+  ceo{ name, role, bio },
   faqs[]{ q, a, linkLabel, linkHref },
   esgPillars[]{ label, icon, title, body, alt, "image": image.asset->url },
   "pageText": { "home": homeText, "about": aboutText, "support": supportText, "csr": csrText, "footer": footerText },
@@ -54,6 +55,7 @@ type Raw = Partial<{
   servicesInBrief: SiteContent['servicesInBrief'];
   whyChoose: SiteContent['whyChoose'];
   awards: (Partial<Award> & { _key?: string })[];
+  ceo: { name?: string; role?: string; bio?: string[] };
   faqs: { q: string; a: string; linkLabel?: string; linkHref?: string }[];
   esgPillars: Partial<EsgPillar>[];
   headers: Partial<Record<PageKey, Partial<PageHeader> | null>>;
@@ -135,8 +137,8 @@ function merge(raw: Raw | null): SiteContent {
     coreValues: list(raw.coreValues, d.coreValues),
     servicesInBrief: list(raw.servicesInBrief, d.servicesInBrief),
     whyChoose: list(raw.whyChoose, d.whyChoose).map((w) => ({ ...w, body: onlyMindray(w.body) })),
-    // The CEO profile is the one the CEO supplied (Oct 2026); the older Studio text no longer replaces it
-    ceo: { ...d.ceo, photo: raw.photos?.ceo || d.ceo.photo },
+    // The CEO profile from the Studio (About page tab), the built-in one where a part is empty
+    ceo: { ...d.ceo, ...clean({ name: raw.ceo?.name, role: raw.ceo?.role }), bio: raw.ceo?.bio?.filter(Boolean).length ? raw.ceo.bio.filter(Boolean) : d.ceo.bio, photo: raw.photos?.ceo || d.ceo.photo },
     photos: { ...d.photos, ...clean({ whatWeDo: raw.photos?.whatWeDo, office: raw.photos?.office }) },
     // The Studio's awards, then any built-in award the Studio doesn't list yet (matched by title)
     awards: list(
