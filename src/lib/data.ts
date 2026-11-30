@@ -7,6 +7,7 @@ import type { Category, EventItem, Metric, Milestone, Product } from '@/lib/type
 import { leadRank } from '@/data/shop-lead';
 import { categoryOf, retiredCategorySlugs } from '@/lib/categories';
 import { tidyProduct } from '@/lib/product-names';
+import { fromPortableText } from '@/lib/portable';
 
 /**
  * Content access layer. Reads from Sanity when configured, otherwise from the seed.
@@ -45,7 +46,10 @@ export const getProducts = cache(async () =>
 );
 export const getMetrics = cache(() => fromCms<Metric[]>(queries.metrics, seed.metrics));
 /** News, Blog & Press, newest first. */
-export const getArticles = cache(() => fromCms<Article[]>(queries.articles, seedArticles));
+// An article written in the Studio's document editor (body) is turned into the site's blocks; older ones keep theirs
+export const getArticles = cache(async () =>
+  (await fromCms<(Article & { body?: Parameters<typeof fromPortableText>[0] | null })[]>(queries.articles, seedArticles)).map(({ body, ...a }) => (body?.length ? { ...a, blocks: fromPortableText(body) } : a)),
+);
 
 /** Events, newest first. */
 /** Events from the Studio; an event with no cover or photos there yet keeps the ones added with the site (by its ID). */
@@ -63,3 +67,23 @@ export const getProduct = cache(async (slug: string) => {
   const p = await fromCms<Product | null>(queries.product, fallback, { slug });
   return p && recategorise(p);
 });
+
+/** The CSR page as set in the Studio (CSR page document); every part is optional and falls back to data/csr.ts. */
+type CmsPhoto = { src?: string; alt?: string; caption?: string };
+export type CsrCms = {
+  introTitle?: string;
+  introLead?: string;
+  commitments?: { label: string; icon: string; title: string; text: string }[];
+  areas?: { title?: string; lead?: string; image?: string }[];
+  kpone?: { label?: string; title?: string; text?: string; handedOver?: string; pressOutlet?: string; pressLink?: string; photos?: CmsPhoto[]; video?: string; poster?: string };
+  projects?: { key: string; label?: string; title?: string; text?: string; storyLink?: string; parts?: { caption?: string; title?: string; text?: string; points?: string[]; photos?: CmsPhoto[] }[] }[];
+  forbes?: { label?: string; title?: string; cover?: string; points?: { title: string; text: string }[] };
+};
+const photosQ = `photos[defined(asset)]{ "src": asset->url, alt, caption }`;
+const csrQuery = `*[_id == "csrPage"][0]{
+  introTitle, introLead, commitments[]{ label, icon, title, text }, areas[]{ title, lead, "image": image.asset->url },
+  kpone{ label, title, text, handedOver, pressOutlet, pressLink, ${photosQ}, "video": video.asset->url, "poster": videoPoster.asset->url },
+  projects[]{ key, label, title, text, storyLink, parts[]{ caption, title, text, points, ${photosQ} } },
+  forbes{ label, title, "cover": cover.asset->url, points[]{ title, text } }
+}`;
+export const getCsrPage = cache(() => fromCms<CsrCms | null>(csrQuery, null));

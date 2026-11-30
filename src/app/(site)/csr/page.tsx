@@ -9,6 +9,7 @@ import { Icon } from '@/components/ui/icon';
 import { csrCommitments, csrProjects, forbes, kpone, type CsrPhoto } from '@/data/csr';
 import { kponeStory } from '@/data/site-stories';
 import { getSite } from '@/lib/site';
+import { getCsrPage } from '@/lib/data';
 import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
@@ -158,18 +159,48 @@ function AreaHead({ area }: { area: Area }) {
 }
 
 export default async function EsgPage() {
-  const site = await getSite();
+  const [site, cms] = await Promise.all([getSite(), getCsrPage()]);
   // Kpone Hospital: the built-in photos, then the photos and video added in the Studio
   const studio = site.kpone;
-  // The wording: the Studio's where it set something (Site content → CSR), the page's own otherwise
+  // The wording: the Studio's CSR page first, then the older Site content wording, then the page's own
   const t = site.text.csr;
-  const projects = csrProjects.map((p) => ({ ...p, ...t.projects[p.id] }));
+  const or = (a: string | undefined | null, b: string) => (a?.trim() ? a : b);
+  const photo = (ph: { src?: string; alt?: string; caption?: string }): CsrPhoto => ({ src: ph.src!, alt: ph.alt ?? '', ...(ph.caption ? { caption: ph.caption } : {}) });
+  const projects = csrProjects.map((p) => {
+    const base = { ...p, ...t.projects[p.id] };
+    const c = cms?.projects?.find((x) => x.key === p.id);
+    if (!c) return base;
+    return {
+      ...base,
+      label: or(c.label, base.label),
+      title: or(c.title, base.title),
+      text: or(c.text, base.text ?? ''),
+      href: or(c.storyLink, base.href ?? '') || undefined,
+      groups: c.parts?.length
+        ? c.parts.map((g) => ({ caption: g.caption ?? '', title: g.title || undefined, text: g.text || undefined, points: g.points?.filter(Boolean).length ? g.points.filter(Boolean) : undefined, photos: (g.photos ?? []).filter((ph) => ph.src).map(photo) }))
+        : base.groups,
+    };
+  });
   const byId = (id: string) => projects.find((p) => p.id === id)!;
+  const k = cms?.kpone;
   const kponeText = { label: 'Facility renovation', title: kpone.title, text: kpone.text, ...t.projects.kpone };
-  const commitments = t.commitments ?? csrCommitments;
-  const forbesText = { label: t.forbes?.label ?? forbes.label, title: t.forbes?.title ?? forbes.title, points: t.forbes?.points ?? forbes.points };
-  const kponePhotos: CsrPhoto[] = [...kpone.photos, ...studio.photos];
-  const kponeVideo = studio.video;
+  kponeText.label = or(k?.label, kponeText.label);
+  kponeText.title = or(k?.title, kponeText.title);
+  kponeText.text = or(k?.text, kponeText.text);
+  const handedOver = or(k?.handedOver, kpone.handedOver);
+  const press = { outlet: or(k?.pressOutlet, kpone.press.outlet), href: or(k?.pressLink, kpone.press.href) };
+  const commitments = cms?.commitments?.length ? cms.commitments : (t.commitments ?? csrCommitments);
+  const forbesText = {
+    label: or(cms?.forbes?.label, t.forbes?.label ?? forbes.label),
+    title: or(cms?.forbes?.title, t.forbes?.title ?? forbes.title),
+    points: cms?.forbes?.points?.length ? cms.forbes.points : (t.forbes?.points ?? forbes.points),
+    cover: cms?.forbes?.cover || '/images/forbes-africa-2026.webp',
+  };
+  const kponePhotos: CsrPhoto[] = k?.photos?.some((ph) => ph.src) ? k.photos.filter((ph) => ph.src).map(photo) : [...kpone.photos, ...studio.photos];
+  const kponeVideo = k?.video ? { src: k.video, poster: k.poster } : studio.video;
+  const pageAreas = areas.map((a, i) => ({ ...a, title: or(cms?.areas?.[i]?.title, a.title), lead: or(cms?.areas?.[i]?.lead, a.lead), image: cms?.areas?.[i]?.image || a.image }));
+  const introTitle = or(cms?.introTitle, t.introTitle);
+  const introLead = or(cms?.introLead, t.introLead);
   return (
     <>
       <SitePageHero page="esg" kicker="Corporate Social Responsibility" />
@@ -178,8 +209,8 @@ export default async function EsgPage() {
       <section className="pattern-cross pattern-tr bg-canvas section-y">
         <div className="mx-auto max-w-[1280px] px-5 md:px-10">
           <Reveal className="grid gap-5 lg:grid-cols-12 lg:items-end lg:gap-10">
-            <h2 className="display text-[clamp(2rem,1.2rem+2.8vw,3.25rem)] lg:col-span-7">{t.introTitle}</h2>
-            <p className="no-justify text-lg leading-relaxed text-ink-3 lg:col-span-5">{t.introLead}</p>
+            <h2 className="display text-[clamp(2rem,1.2rem+2.8vw,3.25rem)] lg:col-span-7">{introTitle}</h2>
+            <p className="no-justify text-lg leading-relaxed text-ink-3 lg:col-span-5">{introLead}</p>
           </Reveal>
           <ul className="mt-12 grid gap-px border border-line bg-line md:grid-cols-3">
             {commitments.map((c) => (
@@ -195,9 +226,9 @@ export default async function EsgPage() {
       </section>
 
       {/* The three areas of our CSR (the IT team's review, Nov 2026), each a heading band with its projects under it */}
-      <CsrAreaNav areas={areas} />
+      <CsrAreaNav areas={pageAreas} />
 
-      <AreaHead area={areas[0]} />
+      <AreaHead area={pageAreas[0]} />
       {/* Kpone Hospital: the renovated laboratory (a video first when there is one, then a large photo and rows of three) */}
       <section aria-labelledby="kpone" className="pattern-dots pattern-bl border-t border-line bg-paper section-y">
         <div className="mx-auto max-w-[1280px] px-5 md:px-10">
@@ -214,13 +245,13 @@ export default async function EsgPage() {
           </div>
           {/* Under the photos: when it was handed over, and the press story */}
           <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line pt-6">
-            <p className="text-[0.9375rem] font-semibold uppercase tracking-[0.08em] text-ink-3">Handed over {kpone.handedOver}</p>
+            <p className="text-[0.9375rem] font-semibold uppercase tracking-[0.08em] text-ink-3">Handed over {handedOver}</p>
             <span className="flex flex-wrap items-center gap-x-6 gap-y-2">
               <Link href={`/news/${kponeStory.slug}`} className="inline-flex items-center gap-1.5 text-lg font-semibold text-brand-700 hover:text-brand-800">
                 Read the full story <Icon name="fi-rr-arrow-small-right" />
               </Link>
-              <a href={kpone.press.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-lg font-semibold text-brand-700 hover:text-brand-800">
-                On {kpone.press.outlet} <Icon name="fi-rr-arrow-small-right" className="-rotate-45" />
+              <a href={press.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-lg font-semibold text-brand-700 hover:text-brand-800">
+                On {press.outlet} <Icon name="fi-rr-arrow-small-right" className="-rotate-45" />
               </a>
             </span>
           </div>
@@ -234,7 +265,7 @@ export default async function EsgPage() {
         <div className="mx-auto max-w-[1280px] px-5 pb-16 md:px-10 md:pb-4"><Feature p={byId('korle-bu')} /></div>
       </section>
 
-      <AreaHead area={areas[1]} />
+      <AreaHead area={pageAreas[1]} />
       <section aria-label={byId('ugmc').title} className="pattern-grid pattern-tr border-t border-line bg-canvas pt-16 md:pt-24 lg:pt-28">
         <div className="mx-auto max-w-[1280px] px-5 pb-16 md:px-10 md:pb-4"><Feature p={byId('ugmc')} flip /></div>
       </section>
@@ -242,7 +273,7 @@ export default async function EsgPage() {
         <div className="mx-auto max-w-[1280px] px-5 pb-16 md:px-10 md:pb-4"><Feature p={byId('trust-hospital')} /></div>
       </section>
 
-      <AreaHead area={areas[2]} />
+      <AreaHead area={pageAreas[2]} />
       {/* Recognition by Forbes Africa */}
       <section aria-labelledby="forbes" className="bg-midnight text-white section-y">
         {/* The heading across the top; under it the Forbes Africa Ghana 2026 cover on the left and the three points on the
@@ -255,7 +286,7 @@ export default async function EsgPage() {
           <div className="mt-10 grid gap-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-10">
             <Reveal>
               <div className="relative mx-auto aspect-[978/1276] w-full max-w-md shadow-[0_40px_80px_-30px_rgb(0_0_0/0.7)] lg:max-w-none">
-                <Image src="/images/forbes-africa-2026.webp" alt="Forbes Africa, Ghana 2026: Africa Undiscovered edition cover" fill sizes="(min-width: 1024px) 460px, 90vw" className="object-cover" />
+                <Image src={forbesText.cover} alt="Forbes Africa, Ghana 2026: Africa Undiscovered edition cover" fill sizes="(min-width: 1024px) 460px, 90vw" className="object-cover" />
               </div>
             </Reveal>
             {/* On large screens the cover sets the row's height and the three points share it exactly */}

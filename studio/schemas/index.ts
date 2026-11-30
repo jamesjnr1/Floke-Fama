@@ -1,3 +1,4 @@
+import { createElement, type ReactNode } from 'react';
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
 const order = defineField({ name: 'order', title: 'Sort order', type: 'number', initialValue: 0 });
@@ -18,7 +19,7 @@ export const category = defineType({
     defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
     defineField({ name: 'slug', type: 'slug', options: { source: 'title' }, validation: (r) => r.required() }),
     defineField({ name: 'short', title: 'Short label', type: 'string', validation: (r) => r.required().max(16) }),
-    defineField({ name: 'description', type: 'text', rows: 2 }),
+    defineField({ name: 'description', type: 'text', rows: 4 }),
     icon,
     order,
   ],
@@ -40,13 +41,13 @@ export const product = defineType({
     defineField({ name: 'slug', title: 'Web address', description: 'Made from the name. Changing it changes the product page link.', type: 'slug', group: 'advanced', options: { source: 'name' }, validation: (r) => r.required() }),
     defineField({ name: 'brand', type: 'string', group: 'basics', validation: (r) => r.required() }),
     defineField({ name: 'category', type: 'reference', to: [{ type: 'category' }], group: 'basics', validation: (r) => r.required() }),
-    defineField({ name: 'summary', title: 'Short summary', description: 'One or two lines, shown on the shop card (180 characters at most)', type: 'text', rows: 2, group: 'basics', validation: (r) => r.required().max(180) }),
+    defineField({ name: 'summary', title: 'Short summary', description: 'One or two lines, shown on the shop card (180 characters at most)', type: 'text', rows: 3, group: 'basics', validation: (r) => r.required().max(180) }),
     defineField({ name: 'image', title: 'Main photo', type: 'image', group: 'basics', description: 'Square, white or transparent background, product centred' }),
     defineField({ name: 'gallery', title: 'More photos', type: 'array', of: [{ type: 'image' }], group: 'basics', options: { layout: 'grid' }, description: 'Other angles; shown as thumbnails under the main photo. Drag to reorder.' }),
     defineField({ name: 'featured', title: 'Featured', description: 'Shown first in the shop', type: 'boolean', group: 'shop', initialValue: false }),
     defineField({ name: 'newArrival', title: 'New arrival', type: 'boolean', group: 'shop', initialValue: false, description: 'Show in “New arrivals” on the Shop' }),
     defineField({ name: 'types', title: 'Listed under', type: 'array', of: [{ type: 'string' }], group: 'shop', description: 'Original shop categories from flokefama.com, e.g. “Hematology Analyzers”' }),
-    defineField({ name: 'description', type: 'array', of: [{ type: 'text' }], group: 'basics', title: 'Full description', description: 'What it does, key features and who it is for. One paragraph per box.' }),
+    defineField({ name: 'description', type: 'array', of: [{ type: 'text', rows: 6 }], group: 'basics', title: 'Full description', description: 'What it does, key features and who it is for. One paragraph per box.' }),
     defineField({ name: 'highlightsSource', title: 'Highlights source', type: 'string', group: 'advanced', options: { list: ['brochure'] } }),
     defineField({ name: 'source', title: 'Path on the old site', type: 'string', group: 'advanced', description: 'Used to redirect old links' }),
     defineField({ name: 'highlights', title: 'Key features', description: 'Up to 4 short points, shown as ticks', type: 'array', of: [{ type: 'string' }], group: 'basics', validation: (r) => r.max(4) }),
@@ -119,7 +120,7 @@ export const milestone = defineType({
   fields: [
     defineField({ name: 'kicker', type: 'string', description: 'e.g. "Award · March 2026"' }),
     defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
-    defineField({ name: 'body', type: 'text', rows: 2 }),
+    defineField({ name: 'body', type: 'text', rows: 4 }),
     defineField({ name: 'date', type: 'date' }),
     defineField({ name: 'image', type: 'image', description: 'Real event photography only' }),
     icon,
@@ -133,7 +134,7 @@ const run = defineArrayMember({
   type: 'object',
   name: 'run',
   fields: [
-    defineField({ name: 't', title: 'Text', type: 'text', rows: 2 }),
+    defineField({ name: 't', title: 'Text', type: 'text', rows: 6 }),
     defineField({ name: 'b', title: 'Bold', type: 'boolean' }),
     defineField({ name: 'i', title: 'Italic', type: 'boolean' }),
     defineField({ name: 'hl', title: 'Highlight (Flokefama red)', type: 'boolean', description: 'Shows the words in white on Flokefama red, e.g. a ranking' }),
@@ -158,8 +159,8 @@ export const event = defineType({
     defineField({ name: 'theme', type: 'string' }),
     defineField({ name: 'guests', title: 'Guests / ministering', type: 'string' }),
     defineField({ name: 'price', title: 'Entry', type: 'string', description: 'e.g. “Free”' }),
-    defineField({ name: 'body', title: 'Short description', type: 'text', rows: 3, validation: (r) => r.required() }),
-    defineField({ name: 'more', title: 'More paragraphs', type: 'array', of: [{ type: 'text' }] }),
+    defineField({ name: 'body', title: 'Short description', type: 'text', rows: 5, validation: (r) => r.required() }),
+    defineField({ name: 'more', title: 'More paragraphs', type: 'array', of: [{ type: 'text', rows: 6 }] }),
     defineField({
       name: 'image',
       title: 'Flyer',
@@ -193,18 +194,64 @@ export const article = defineType({
   name: 'article',
   title: 'News article',
   type: 'document',
-  description: 'News, Blog & Press. Each block is a paragraph, heading, quote, list or image.',
+  description: 'News, Blog & Press.',
   fields: [
-    defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
-    defineField({ name: 'slug', type: 'slug', options: { source: 'title' }, validation: (r) => r.required() }),
-    defineField({ name: 'date', type: 'date', validation: (r) => r.required() }),
-    defineField({ name: 'categories', type: 'array', of: [{ type: 'string' }], options: { layout: 'tags' } }),
-    defineField({ name: 'excerpt', type: 'text', rows: 3, description: 'Shown on the news cards' }),
-    defineField({ name: 'cover', title: 'Cover image', type: 'image', fields: [defineField({ name: 'alt', type: 'string' })] }),
+    defineField({ name: 'title', title: 'Title', type: 'string', validation: (r) => r.required() }),
+    defineField({ name: 'slug', title: 'Web address', type: 'slug', options: { source: 'title' }, validation: (r) => r.required(), description: 'Click Generate after typing the title' }),
+    defineField({ name: 'date', title: 'Date', type: 'date', validation: (r) => r.required() }),
+    defineField({ name: 'categories', title: 'Categories', type: 'array', of: [{ type: 'string' }], options: { layout: 'tags' }, description: 'e.g. News, Blog, Press, CSR. Press Enter after each.' }),
+    defineField({ name: 'cover', title: 'Cover photo', type: 'image', options: { hotspot: true }, fields: [defineField({ name: 'alt', title: 'Describe the photo', type: 'string' })] }),
+    defineField({ name: 'excerpt', title: 'Short summary', type: 'text', rows: 4, description: 'Two or three lines, shown on the news cards' }),
+    defineField({
+      name: 'body',
+      title: 'Article',
+      type: 'array',
+      description: 'Type as in a normal document. Select words for bold, italic, highlight (red) or a link; use the style menu for headings and quotes; use + to add a photo or video.',
+      of: [
+        defineArrayMember({
+          type: 'block',
+          styles: [
+            { title: 'Normal', value: 'normal' },
+            { title: 'Heading', value: 'h2' },
+            { title: 'Quote', value: 'blockquote' },
+          ],
+          lists: [
+            { title: 'Bullets', value: 'bullet' },
+            { title: 'Numbered', value: 'number' },
+          ],
+          marks: {
+            decorators: [
+              { title: 'Bold', value: 'strong' },
+              { title: 'Italic', value: 'em' },
+              { title: 'Highlight (Flokefama red)', value: 'hl', icon: () => createElement('span', { style: { background: '#ED1C24', color: '#fff', padding: '0 3px', fontWeight: 700 } }, 'H'), component: (props: { children?: ReactNode }) => createElement('span', { style: { background: '#ED1C24', color: '#fff', padding: '0 2px' } }, props.children) },
+            ],
+            annotations: [
+              { name: 'link', type: 'object', title: 'Link', fields: [defineField({ name: 'href', title: 'Web address', type: 'url', validation: (r) => r.uri({ allowRelative: true, scheme: ['http', 'https', 'mailto', 'tel'] }) })] },
+            ],
+          },
+        }),
+        defineArrayMember({ type: 'image', name: 'figure', title: 'Photo', options: { hotspot: true }, fields: [defineField({ name: 'alt', title: 'Describe the photo', type: 'string' })] }),
+        defineArrayMember({
+          type: 'object',
+          name: 'video',
+          title: 'Video',
+          fields: [
+            defineField({ name: 'file', title: 'Video file (MP4)', type: 'file', options: { accept: 'video/mp4' }, validation: (r) => r.required(), description: 'Keep it under about 20 MB so it plays smoothly on phones' }),
+            defineField({ name: 'poster', title: 'Cover picture', type: 'image', description: 'Shown before the video plays' }),
+            defineField({ name: 'title', title: 'What the video shows', type: 'string', validation: (r) => r.required() }),
+            defineField({ name: 'width', title: 'Width (pixels)', type: 'number', initialValue: 1280, description: 'With the height, sets the shape; 1280 × 720 for a wide video' }),
+            defineField({ name: 'height', title: 'Height (pixels)', type: 'number', initialValue: 720 }),
+          ],
+          preview: { select: { title: 'title', media: 'poster' }, prepare: ({ title, media }) => ({ title, subtitle: 'Video', media }) },
+        }),
+      ],
+    }),
     defineField({
       name: 'blocks',
-      title: 'Body',
+      title: 'Body (old format)',
       type: 'array',
+      // Replaced by the Article field below (Dec 2026); kept only so older copies still open
+      hidden: true,
       of: [
         defineArrayMember({ type: 'object', name: 'heading', fields: [defineField({ name: 'text', type: 'string' })], preview: { select: { title: 'text' }, prepare: ({ title }) => ({ title, subtitle: 'Heading' }) } }),
         defineArrayMember({ type: 'object', name: 'paragraph', fields: [defineField({ name: 'runs', type: 'array', of: [run] })], preview: { select: { t: 'runs.0.t' }, prepare: ({ t }) => ({ title: t, subtitle: 'Paragraph' }) } }),
@@ -234,7 +281,7 @@ export const article = defineType({
         }),
       ],
     }),
-    defineField({ name: 'source', title: 'Path on the old site', type: 'string', description: 'Used to redirect old links' }),
+    defineField({ name: 'source', title: 'Path on the old site', type: 'string', hidden: true }),
   ],
   orderings: [{ title: 'Date, newest first', name: 'dateDesc', by: [{ field: 'date', direction: 'desc' }] }],
   preview: { select: { title: 'title', subtitle: 'date', media: 'cover' } },
@@ -248,7 +295,7 @@ const textItem = (name: string, title: string, textName = 'text') =>
     type: 'object',
     name,
     title,
-    fields: [defineField({ name: 'title', type: 'string', validation: (r) => r.required() }), iconField, defineField({ name: textName, title: 'Text', type: 'text', rows: 3 })],
+    fields: [defineField({ name: 'title', type: 'string', validation: (r) => r.required() }), iconField, defineField({ name: textName, title: 'Text', type: 'text', rows: 5 })],
     preview: { select: { title: 'title', subtitle: textName } },
   });
 const logo = (name: string) =>
@@ -288,7 +335,7 @@ const header = (name: string, title: string) =>
       defineField({ name: 'title', type: 'string', description: 'First part of the heading' }),
       defineField({ name: 'highlight', type: 'string', description: 'Words shown in italic (emphasised)' }),
       defineField({ name: 'emphasisFirst', title: 'Italic words first', type: 'boolean', description: 'e.g. “Saving Lives since 2008”: the italic words come before the heading' }),
-      defineField({ name: 'lead', title: 'Intro line', type: 'text', rows: 2 }),
+      defineField({ name: 'lead', title: 'Intro line', type: 'text', rows: 4 }),
       defineField({ name: 'image', title: 'Header photo', type: 'image', options: { hotspot: true }, description: 'Wide photo; shown on the right, fading into the dark background' }),
     ],
   });
@@ -303,7 +350,8 @@ export const siteContent = defineType({
     { name: 'about', title: 'About page' },
     { name: 'services', title: 'Services page' },
     { name: 'awards', title: 'Awards page' },
-    { name: 'esg', title: 'CSR page' },
+    // Now its own document, CSR page
+    { name: 'esg', title: 'CSR page', hidden: true },
     { name: 'support', title: 'Support page & buying FAQ' },
     { name: 'photos', title: 'Photos & page headers' },
     { name: 'contact', title: 'Contact, logos & footer' },
@@ -351,7 +399,7 @@ export const siteContent = defineType({
       fields: [
         defineField({ name: 'title', type: 'string', description: 'e.g. Ghana’s No.1' }),
         defineField({ name: 'highlight', type: 'string', description: 'Second line, in green, e.g. Healthcare Company' }),
-        defineField({ name: 'lead', title: 'Intro line', type: 'text', rows: 2 }),
+        defineField({ name: 'lead', title: 'Intro line', type: 'text', rows: 4 }),
       ],
     }),
     defineField({
@@ -385,7 +433,7 @@ export const siteContent = defineType({
         defineField({ name: 'kicker', title: 'Small label', type: 'string', description: 'e.g. Our solutions' }),
         defineField({ name: 'title', type: 'string', description: 'e.g. Six pillars of' }),
         defineField({ name: 'highlight', type: 'string', description: 'Second line, in green, e.g. medical infrastructure.' }),
-        defineField({ name: 'lead', title: 'Intro line', type: 'text', rows: 2 }),
+        defineField({ name: 'lead', title: 'Intro line', type: 'text', rows: 4 }),
         defineField({
           name: 'items',
           title: 'Pillars',
@@ -397,7 +445,7 @@ export const siteContent = defineType({
               name: 'pillar',
               fields: [
                 defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
-                defineField({ name: 'body', title: 'Text', type: 'text', rows: 2 }),
+                defineField({ name: 'body', title: 'Text', type: 'text', rows: 4 }),
                 defineField({ name: 'points', title: 'Three points', type: 'array', of: [{ type: 'string' }], validation: (r) => r.max(4) }),
                 defineField({ name: 'href', title: 'Opens', type: 'string', description: 'e.g. /products?category=medical-consumables or /services' }),
                 defineField({ name: 'image', title: 'Photo', type: 'image', options: { hotspot: true } }),
@@ -414,19 +462,19 @@ export const siteContent = defineType({
       name: 'testimonials',
       type: 'array',
       group: 'home',
-      of: [defineArrayMember({ type: 'object', name: 'testimonial', fields: [defineField({ name: 'quote', type: 'text', rows: 3 }), defineField({ name: 'name', type: 'string' }), defineField({ name: 'role', type: 'string', description: 'e.g. Medical Director, Lifecare Hospital' }), defineField({ name: 'photo', title: 'Photo of the person', type: 'image', options: { hotspot: true }, description: 'Portrait (head and shoulders), with their permission. A placeholder shows until a photo is added.' })], preview: { select: { title: 'name', subtitle: 'role', media: 'photo' } } })],
+      of: [defineArrayMember({ type: 'object', name: 'testimonial', fields: [defineField({ name: 'quote', type: 'text', rows: 5 }), defineField({ name: 'name', type: 'string' }), defineField({ name: 'role', type: 'string', description: 'e.g. Medical Director, Lifecare Hospital' }), defineField({ name: 'photo', title: 'Photo of the person', type: 'image', options: { hotspot: true }, description: 'Portrait (head and shoulders), with their permission. A placeholder shows until a photo is added.' })], preview: { select: { title: 'name', subtitle: 'role', media: 'photo' } } })],
     }),
     defineField({
       name: 'purpose',
       title: 'Mission, vision and aim',
       type: 'array',
       group: 'about',
-      of: [defineArrayMember({ type: 'object', name: 'statement', fields: [defineField({ name: 'label', type: 'string', options: { list: ['Mission', 'Vision', 'Aim'] } }), iconField, defineField({ name: 'text', type: 'text', rows: 3 })], preview: { select: { title: 'label', subtitle: 'text' } } })],
+      of: [defineArrayMember({ type: 'object', name: 'statement', fields: [defineField({ name: 'label', type: 'string', options: { list: ['Mission', 'Vision', 'Aim'] } }), iconField, defineField({ name: 'text', type: 'text', rows: 5 })], preview: { select: { title: 'label', subtitle: 'text' } } })],
     }),
     defineField({ name: 'coreValues', title: 'Core values', type: 'array', group: 'about', of: [textItem('value', 'Value')] }),
     // Not shown since the About page was redesigned: hidden so it doesn't look like it does something
     defineField({ name: 'servicesInBrief', title: 'Our services (About page)', type: 'array', group: 'about', hidden: true, of: [textItem('service', 'Service')] }),
-    defineField({ name: 'ceo', title: 'CEO', type: 'object', group: 'about', fields: [defineField({ name: 'name', type: 'string' }), defineField({ name: 'role', type: 'string' }), defineField({ name: 'bio', title: 'Biography paragraphs', type: 'array', of: [{ type: 'text' }] })] }),
+    defineField({ name: 'ceo', title: 'CEO', type: 'object', group: 'about', fields: [defineField({ name: 'name', type: 'string' }), defineField({ name: 'role', type: 'string' }), defineField({ name: 'bio', title: 'Biography paragraphs', type: 'array', of: [{ type: 'text', rows: 8 }] })] }),
     defineField({
       name: 'engineering',
       title: 'Engineering department',
@@ -435,7 +483,7 @@ export const siteContent = defineType({
       description: 'A photo section on the Services page; it appears once there is at least one photo',
       fields: [
         defineField({ name: 'title', type: 'string', description: 'e.g. Our engineering department' }),
-        defineField({ name: 'lead', title: 'Intro line', type: 'text', rows: 2 }),
+        defineField({ name: 'lead', title: 'Intro line', type: 'text', rows: 4 }),
         defineField({ name: 'photos', type: 'array', of: [photo], options: { layout: 'grid' } }),
       ],
     }),
@@ -452,7 +500,7 @@ export const siteContent = defineType({
           fields: [
             defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
             defineField({ name: 'year', type: 'string' }),
-            defineField({ name: 'body', title: 'Text', type: 'text', rows: 2 }),
+            defineField({ name: 'body', title: 'Text', type: 'text', rows: 4 }),
             defineField({ name: 'image', title: 'Photo of the award', type: 'image' }),
             defineField({ name: 'alt', title: 'Photo description', type: 'string' }),
           ],
@@ -465,13 +513,15 @@ export const siteContent = defineType({
       title: 'Questions',
       type: 'array',
       group: 'support',
-      of: [defineArrayMember({ type: 'object', name: 'faq', fields: [defineField({ name: 'q', title: 'Question', type: 'string' }), defineField({ name: 'a', title: 'Answer', type: 'text', rows: 3 }), defineField({ name: 'linkLabel', title: 'Link text (optional)', type: 'string' }), defineField({ name: 'linkHref', title: 'Link address (optional)', type: 'string', description: 'e.g. /quote' })], preview: { select: { title: 'q', subtitle: 'a' } } })],
+      of: [defineArrayMember({ type: 'object', name: 'faq', fields: [defineField({ name: 'q', title: 'Question', type: 'string' }), defineField({ name: 'a', title: 'Answer', type: 'text', rows: 5 }), defineField({ name: 'linkLabel', title: 'Link text (optional)', type: 'string' }), defineField({ name: 'linkHref', title: 'Link address (optional)', type: 'string', description: 'e.g. /quote' })], preview: { select: { title: 'q', subtitle: 'a' } } })],
     }),
     defineField({
       name: 'kpone',
       title: 'CSR: Kpone Hospital refurbishment',
       type: 'object',
       group: 'esg',
+      // Moved to the CSR page document (Dec 2026)
+      hidden: true,
       description: 'More photos and a video for the Kpone Hospital section of the CSR page. They are added after the four photos already there.',
       fields: [
         defineField({ name: 'photos', title: 'More photos', type: 'array', of: [photo], options: { layout: 'grid' }, description: 'Landscape photos look best. Drag to reorder.' }),
@@ -494,11 +544,11 @@ export const siteContent = defineType({
         defineField({ name: 'whatWeDoTitle', title: '“What we do”: heading', type: 'string' }),
         defineField({ name: 'whatWeDoBody', title: '“What we do”: text', type: 'text', rows: 4 }),
         defineField({ name: 'videoTitle', title: 'Video section: title', type: 'string', description: 'Default: Healthcare Solutions in Action' }),
-        defineField({ name: 'videoLead', title: 'Video section: line under the title', type: 'text', rows: 2 }),
+        defineField({ name: 'videoLead', title: 'Video section: line under the title', type: 'text', rows: 4 }),
         defineField({ name: 'purposeTitle', title: 'Mission, vision & aim: heading', type: 'string', description: 'Default: Why we do what we do' }),
-        defineField({ name: 'purposeLead', title: 'Mission, vision & aim: line under the heading', type: 'text', rows: 2 }),
+        defineField({ name: 'purposeLead', title: 'Mission, vision & aim: line under the heading', type: 'text', rows: 4 }),
         defineField({ name: 'ctaTitle', title: 'Closing green band: heading', type: 'string' }),
-        defineField({ name: 'ctaLead', title: 'Closing green band: text', type: 'text', rows: 2 }),
+        defineField({ name: 'ctaLead', title: 'Closing green band: text', type: 'text', rows: 4 }),
       ],
     }),
     defineField({
@@ -510,10 +560,10 @@ export const siteContent = defineType({
       options: { collapsible: true, collapsed: false },
       fields: [
         defineField({ name: 'introTitle', title: 'Opening heading', type: 'string', description: 'Default: Redefining healthcare delivery in Ghana and across Africa.' }),
-        defineField({ name: 'introParagraphs', title: 'Opening paragraphs', type: 'array', of: [{ type: 'text', rows: 3 }], description: 'Shown beside the head office photo. Empty: the website’s three paragraphs.' }),
+        defineField({ name: 'introParagraphs', title: 'Opening paragraphs', type: 'array', of: [{ type: 'text', rows: 5 }], description: 'Shown beside the head office photo. Empty: the website’s three paragraphs.' }),
         defineField({ name: 'officeCaption', title: 'Head office photo caption', type: 'string', description: 'Default: Head office · Santa Maria, Accra' }),
         defineField({ name: 'valuesTitle', title: 'Core values: heading', type: 'string', description: 'Default: The principles that define who we are.' }),
-        defineField({ name: 'valuesLead', title: 'Core values: text beside the heading', type: 'text', rows: 3 }),
+        defineField({ name: 'valuesLead', title: 'Core values: text beside the heading', type: 'text', rows: 5 }),
       ],
     }),
     defineField({
@@ -531,18 +581,18 @@ export const siteContent = defineType({
           title: 'Call centre: the two boxes',
           type: 'array',
           validation: (r) => r.max(2),
-          of: [defineArrayMember({ type: 'object', name: 'point', fields: [defineField({ name: 'title', type: 'string', validation: (r) => r.required() }), defineField({ name: 'text', type: 'text', rows: 2, validation: (r) => r.required() })], preview: { select: { title: 'title', subtitle: 'text' } } })],
+          of: [defineArrayMember({ type: 'object', name: 'point', fields: [defineField({ name: 'title', type: 'string', validation: (r) => r.required() }), defineField({ name: 'text', type: 'text', rows: 4, validation: (r) => r.required() })], preview: { select: { title: 'title', subtitle: 'text' } } })],
         }),
         defineField({ name: 'helplineLabel', title: 'Helpline box: small label', type: 'string', description: 'Default: Client helpline · open 24/7' }),
         defineField({ name: 'servicesTitle', title: 'Engineering services: heading', type: 'string', description: 'Default: What we do' }),
-        defineField({ name: 'servicesLead', title: 'Engineering services: text beside the heading', type: 'text', rows: 2 }),
-        defineField({ name: 'featuredService', title: 'Engineering services: the large dark card', type: 'object', fields: [defineField({ name: 'title', type: 'string' }), defineField({ name: 'text', type: 'text', rows: 3 })] }),
+        defineField({ name: 'servicesLead', title: 'Engineering services: text beside the heading', type: 'text', rows: 4 }),
+        defineField({ name: 'featuredService', title: 'Engineering services: the large dark card', type: 'object', fields: [defineField({ name: 'title', type: 'string' }), defineField({ name: 'text', type: 'text', rows: 5 })] }),
         defineField({
           name: 'services',
           title: 'Engineering services: the other cards',
           type: 'array',
           description: 'Each with an icon (e.g. fi-rr-shield-check), a title and a line of text. Empty: the website’s four.',
-          of: [defineArrayMember({ type: 'object', name: 'service', fields: [defineField({ ...icon, validation: (r) => r.required().regex(/^fi-rr-[a-z0-9-]+$/) }), defineField({ name: 'title', type: 'string', validation: (r) => r.required() }), defineField({ name: 'text', type: 'text', rows: 2, validation: (r) => r.required() })], preview: { select: { title: 'title', subtitle: 'text' } } })],
+          of: [defineArrayMember({ type: 'object', name: 'service', fields: [defineField({ ...icon, validation: (r) => r.required().regex(/^fi-rr-[a-z0-9-]+$/) }), defineField({ name: 'title', type: 'string', validation: (r) => r.required() }), defineField({ name: 'text', type: 'text', rows: 4, validation: (r) => r.required() })], preview: { select: { title: 'title', subtitle: 'text' } } })],
         }),
       ],
     }),
@@ -551,17 +601,19 @@ export const siteContent = defineType({
       title: 'CSR page wording',
       type: 'object',
       group: 'esg',
+      // Moved to the CSR page document (Dec 2026)
+      hidden: true,
       description: 'Leave a field empty to keep the website’s own wording. Project photos stay as they are (Kpone’s extra photos and video are below).',
       options: { collapsible: true, collapsed: false },
       fields: [
         defineField({ name: 'introTitle', title: 'Opening heading', type: 'string', description: 'Default: Giving back to the people behind Ghana’s healthcare' }),
-        defineField({ name: 'introLead', title: 'Opening text', type: 'text', rows: 2 }),
+        defineField({ name: 'introLead', title: 'Opening text', type: 'text', rows: 4 }),
         defineField({
           name: 'commitments',
           title: 'Our commitment (the three boxes)',
           type: 'array',
           description: 'Empty: the website’s three (Giving back value, Empowering individuals, Bringing hope & care).',
-          of: [defineArrayMember({ type: 'object', name: 'commitment', fields: [defineField({ name: 'label', title: 'Small label', type: 'string', validation: (r) => r.required() }), defineField({ ...icon, validation: (r) => r.required().regex(/^fi-rr-[a-z0-9-]+$/) }), defineField({ name: 'title', type: 'string', validation: (r) => r.required() }), defineField({ name: 'text', type: 'text', rows: 3, validation: (r) => r.required() })], preview: { select: { title: 'title', subtitle: 'label' } } })],
+          of: [defineArrayMember({ type: 'object', name: 'commitment', fields: [defineField({ name: 'label', title: 'Small label', type: 'string', validation: (r) => r.required() }), defineField({ ...icon, validation: (r) => r.required().regex(/^fi-rr-[a-z0-9-]+$/) }), defineField({ name: 'title', type: 'string', validation: (r) => r.required() }), defineField({ name: 'text', type: 'text', rows: 5, validation: (r) => r.required() })], preview: { select: { title: 'title', subtitle: 'label' } } })],
         }),
         defineField({
           name: 'forbes',
@@ -570,7 +622,7 @@ export const siteContent = defineType({
           fields: [
             defineField({ name: 'label', title: 'Small label', type: 'string' }),
             defineField({ name: 'title', title: 'Heading', type: 'string' }),
-            defineField({ name: 'points', title: 'The three points', type: 'array', of: [defineArrayMember({ type: 'object', name: 'point', fields: [defineField({ name: 'title', type: 'string', validation: (r) => r.required() }), defineField({ name: 'text', type: 'text', rows: 2, validation: (r) => r.required() })], preview: { select: { title: 'title', subtitle: 'text' } } })] }),
+            defineField({ name: 'points', title: 'The three points', type: 'array', of: [defineArrayMember({ type: 'object', name: 'point', fields: [defineField({ name: 'title', type: 'string', validation: (r) => r.required() }), defineField({ name: 'text', type: 'text', rows: 4, validation: (r) => r.required() })], preview: { select: { title: 'title', subtitle: 'text' } } })] }),
           ],
         }),
         defineField({
@@ -600,7 +652,7 @@ export const siteContent = defineType({
                 }),
                 defineField({ name: 'label', title: 'Small label', type: 'string' }),
                 defineField({ name: 'title', title: 'Heading', type: 'string' }),
-                defineField({ name: 'text', title: 'Text', type: 'text', rows: 3 }),
+                defineField({ name: 'text', title: 'Text', type: 'text', rows: 5 }),
               ],
               preview: { select: { title: 'project', subtitle: 'title' } },
             }),
@@ -615,7 +667,7 @@ export const siteContent = defineType({
       group: 'contact',
       description: 'Leave a field empty to keep the website’s own wording.',
       fields: [
-        defineField({ name: 'statement', title: 'Statement under the logo', type: 'text', rows: 3 }),
+        defineField({ name: 'statement', title: 'Statement under the logo', type: 'text', rows: 5 }),
         defineField({ name: 'tagline', title: 'Bold line', type: 'string', description: 'Default: Ghana’s No.1 healthcare company.' }),
         defineField({ name: 'honours', title: 'Line at the very bottom', type: 'string', description: 'Default: Ghana Club 100 · Forbes Africa · Mindray Best in IVD' }),
       ],
@@ -635,7 +687,7 @@ export const siteContent = defineType({
             defineField({ name: 'label', type: 'string', description: 'e.g. Social · Community' }),
             iconField,
             defineField({ name: 'title', type: 'string' }),
-            defineField({ name: 'body', title: 'Text', type: 'text', rows: 3 }),
+            defineField({ name: 'body', title: 'Text', type: 'text', rows: 5 }),
             defineField({ name: 'image', type: 'image', options: { hotspot: true } }),
             defineField({ name: 'alt', title: 'Photo description', type: 'string' }),
           ],
@@ -758,4 +810,119 @@ export const siteContent = defineType({
   preview: { prepare: () => ({ title: 'Site content' }) },
 });
 
-export const schemaTypes = [category, product, event, article, metric, milestone, siteContent];
+
+/**
+ * The CSR page, all in one place: the opening, the three commitments, the three area bands, Kpone Hospital, each
+ * project (with its parts and photos) and the Forbes Africa section. An empty field keeps the website's own wording.
+ */
+const csrPhotos = (title = 'Photos') => defineField({ name: 'photos', title, type: 'array', of: [photo], options: { layout: 'grid' }, description: 'Landscape photos look best. Drag to reorder.' });
+export const csrPage = defineType({
+  name: 'csrPage',
+  title: 'CSR page',
+  type: 'document',
+  groups: [
+    { name: 'intro', title: 'Opening & commitments', default: true },
+    { name: 'areas', title: 'Area bands' },
+    { name: 'kpone', title: 'Kpone Hospital' },
+    { name: 'projects', title: 'Projects' },
+    { name: 'forbes', title: 'Forbes Africa' },
+  ],
+  fields: [
+    defineField({ name: 'introTitle', title: 'Opening heading', type: 'string', group: 'intro' }),
+    defineField({ name: 'introLead', title: 'Opening text', type: 'text', rows: 5, group: 'intro' }),
+    defineField({
+      name: 'commitments',
+      title: 'Our commitment (the three boxes)',
+      type: 'array',
+      group: 'intro',
+      of: [defineArrayMember({ type: 'object', name: 'commitment', fields: [defineField({ name: 'label', title: 'Small label', type: 'string', validation: (r) => r.required() }), defineField({ ...icon, validation: (r) => r.required().regex(/^fi-rr-[a-z0-9-]+$/) }), defineField({ name: 'title', type: 'string', validation: (r) => r.required() }), defineField({ name: 'text', type: 'text', rows: 5, validation: (r) => r.required() })], preview: { select: { title: 'title', subtitle: 'label' } } })],
+    }),
+    defineField({
+      name: 'areas',
+      title: 'The three area bands (in page order)',
+      type: 'array',
+      group: 'areas',
+      description: '1 Building renovation, 2 Equipment donation, 3 News & other areas. Keep them in this order.',
+      validation: (r) => r.max(3),
+      of: [defineArrayMember({ type: 'object', name: 'area', fields: [defineField({ name: 'title', type: 'string', validation: (r) => r.required() }), defineField({ name: 'lead', title: 'Text', type: 'text', rows: 4 }), defineField({ name: 'image', title: 'Photo on its card', type: 'image', options: { hotspot: true } })], preview: { select: { title: 'title', subtitle: 'lead', media: 'image' } } })],
+    }),
+    defineField({
+      name: 'kpone',
+      title: 'Kpone Hospital refurbishment',
+      type: 'object',
+      group: 'kpone',
+      fields: [
+        defineField({ name: 'label', title: 'Small label', type: 'string', description: 'e.g. Facility renovation' }),
+        defineField({ name: 'title', title: 'Heading', type: 'string' }),
+        defineField({ name: 'text', title: 'Text', type: 'text', rows: 6 }),
+        defineField({ name: 'handedOver', title: 'Handed over on', type: 'string', description: 'As shown, e.g. 9 November 2026' }),
+        defineField({ name: 'pressOutlet', title: 'Press story: outlet', type: 'string', description: 'e.g. Citi Newsroom' }),
+        defineField({ name: 'pressLink', title: 'Press story: link', type: 'url' }),
+        csrPhotos(),
+        defineField({ name: 'video', title: 'Video (optional)', type: 'file', options: { accept: 'video/mp4' }, description: 'MP4, under 50 MB. Shown above the photos.' }),
+        defineField({ name: 'videoPoster', title: 'Video cover picture', type: 'image', options: { hotspot: true } }),
+      ],
+    }),
+    defineField({
+      name: 'projects',
+      title: 'Projects',
+      type: 'array',
+      group: 'projects',
+      description: 'Each project has its place on the page; pick which one this is.',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'csrProject',
+          fields: [
+            defineField({
+              name: 'key',
+              title: 'Project',
+              type: 'string',
+              validation: (r) => r.required(),
+              options: { list: [{ title: 'Pentecost Hospital CSSD', value: 'pentecost' }, { title: 'Korle Bu Blood Bank', value: 'korle-bu' }, { title: 'UGMC neonatal incubators', value: 'ugmc' }, { title: 'The Trust Hospital', value: 'trust-hospital' }, { title: 'Women in engineering', value: 'engineering' }] },
+            }),
+            defineField({ name: 'label', title: 'Small label', type: 'string', description: 'e.g. the hospital’s name' }),
+            defineField({ name: 'title', title: 'Heading', type: 'string' }),
+            defineField({ name: 'text', title: 'Text', type: 'text', rows: 6 }),
+            defineField({ name: 'storyLink', title: 'Link to the full story (optional)', type: 'string', description: 'e.g. /news/… for a news article on the site' }),
+            defineField({
+              name: 'parts',
+              title: 'Parts (each with its photos)',
+              type: 'array',
+              of: [
+                defineArrayMember({
+                  type: 'object',
+                  name: 'part',
+                  fields: [
+                    defineField({ name: 'caption', title: 'Small label', type: 'string', validation: (r) => r.required(), description: 'e.g. Official handover' }),
+                    defineField({ name: 'title', title: 'Heading (optional)', type: 'string' }),
+                    defineField({ name: 'text', title: 'Text', type: 'text', rows: 5 }),
+                    defineField({ name: 'points', title: 'Bullet points (optional)', type: 'array', of: [{ type: 'text', rows: 5 }] }),
+                    csrPhotos(),
+                  ],
+                  preview: { select: { title: 'caption', subtitle: 'text', media: 'photos.0' } },
+                }),
+              ],
+            }),
+          ],
+          preview: { select: { title: 'title', subtitle: 'label', key: 'key', media: 'parts.0.photos.0' }, prepare: ({ title, subtitle, key, media }) => ({ title: title || key, subtitle, media }) },
+        }),
+      ],
+    }),
+    defineField({
+      name: 'forbes',
+      title: 'Forbes Africa section',
+      type: 'object',
+      group: 'forbes',
+      fields: [
+        defineField({ name: 'label', title: 'Small label', type: 'string' }),
+        defineField({ name: 'title', title: 'Heading', type: 'text', rows: 5 }),
+        defineField({ name: 'cover', title: 'Magazine cover', type: 'image' }),
+        defineField({ name: 'points', title: 'The three points', type: 'array', of: [defineArrayMember({ type: 'object', name: 'point', fields: [defineField({ name: 'title', type: 'string', validation: (r) => r.required() }), defineField({ name: 'text', type: 'text', rows: 4, validation: (r) => r.required() })], preview: { select: { title: 'title', subtitle: 'text' } } })] }),
+      ],
+    }),
+  ],
+  preview: { prepare: () => ({ title: 'CSR page' }) },
+});
+
+export const schemaTypes = [category, product, event, article, metric, milestone, siteContent, csrPage];
