@@ -136,9 +136,10 @@ const run = defineArrayMember({
     defineField({ name: 't', title: 'Text', type: 'text', rows: 2 }),
     defineField({ name: 'b', title: 'Bold', type: 'boolean' }),
     defineField({ name: 'i', title: 'Italic', type: 'boolean' }),
+    defineField({ name: 'hl', title: 'Highlight (Flokefama red)', type: 'boolean', description: 'Shows the words in white on Flokefama red, e.g. a ranking' }),
     defineField({ name: 'href', title: 'Link', type: 'url', validation: (r) => r.uri({ allowRelative: true, scheme: ['http', 'https', 'mailto', 'tel'] }) }),
   ],
-  preview: { select: { title: 't', b: 'b', href: 'href' }, prepare: ({ title, b, href }) => ({ title, subtitle: [b && 'bold', href && 'link'].filter(Boolean).join(' · ') }) },
+  preview: { select: { title: 't', b: 'b', hl: 'hl', href: 'href' }, prepare: ({ title, b, hl, href }) => ({ title, subtitle: [b && 'bold', hl && 'highlighted', href && 'link'].filter(Boolean).join(' · ') }) },
 });
 
 export const event = defineType({
@@ -217,7 +218,20 @@ export const article = defineType({
           ],
           preview: { select: { t: 'items.0.runs.0.t', o: 'ordered' }, prepare: ({ t, o }) => ({ title: t, subtitle: o ? 'Numbered list' : 'List' }) },
         }),
-        defineArrayMember({ type: 'image', name: 'figure', fields: [defineField({ name: 'alt', type: 'string' })] }),
+        defineArrayMember({ type: 'image', name: 'figure', title: 'Photo', fields: [defineField({ name: 'alt', title: 'Describe the photo', type: 'string' })] }),
+        defineArrayMember({
+          type: 'object',
+          name: 'video',
+          title: 'Video',
+          fields: [
+            defineField({ name: 'file', title: 'Video file (MP4)', type: 'file', options: { accept: 'video/mp4' }, validation: (r) => r.required(), description: 'Keep it under about 20 MB so it plays smoothly on phones' }),
+            defineField({ name: 'poster', title: 'Cover picture', type: 'image', description: 'Shown before the video plays' }),
+            defineField({ name: 'title', title: 'What the video shows', type: 'string', validation: (r) => r.required() }),
+            defineField({ name: 'width', title: 'Width (pixels)', type: 'number', initialValue: 1280, description: 'With the height, sets the shape; 1280 × 720 for a wide video' }),
+            defineField({ name: 'height', title: 'Height (pixels)', type: 'number', initialValue: 720 }),
+          ],
+          preview: { select: { title: 'title', media: 'poster' }, prepare: ({ title, media }) => ({ title, subtitle: 'Video', media }) },
+        }),
       ],
     }),
     defineField({ name: 'source', title: 'Path on the old site', type: 'string', description: 'Used to redirect old links' }),

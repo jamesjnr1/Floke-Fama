@@ -165,5 +165,9 @@ export const gc100Story: Story = {
 /** The site's own stories, newest first: first in Featured news and in News, Blog & Press. */
 export const siteStories: Story[] = [gc100Story, kponeStory];
 
-/** The news list with the site's own stories first (each only once, should it also come from the Studio). */
-export const withSiteStories = <T extends { slug: string }>(list: T[]): (T | Story)[] => [...siteStories, ...list.filter((a) => !siteStories.some((s) => s.slug === a.slug))];
+/**
+ * The news list, newest first, with the site's own stories added. A story that is also in the Studio is taken from
+ * the Studio (so it can be edited there); the copy here is only a fallback.
+ */
+export const withSiteStories = <T extends { slug: string; date: string }>(list: T[]): (T | Story)[] =>
+  [...siteStories.filter((s) => !list.some((a) => a.slug === s.slug)), ...list].sort((a, b) => b.date.localeCompare(a.date));

@@ -25,7 +25,7 @@ const productFields = `
   tags, featured, newArrival, types, description, highlightsSource, source
 `;
 
-const runs = `runs[]{ t, b, i, href }`;
+const runs = `runs[]{ t, b, i, hl, href }`;
 const articleFields = `
   "slug": slug.current, title, date, "categories": coalesce(categories, []), excerpt, source,
   "image": select(defined(cover.asset) => { "src": cover.asset->url, "alt": coalesce(cover.alt, title), "width": cover.asset->metadata.dimensions.width, "height": cover.asset->metadata.dimensions.height }),
@@ -34,7 +34,8 @@ const articleFields = `
     _type == "paragraph" => { "type": "p", ${runs} },
     _type == "quote" => { "type": "quote", ${runs} },
     _type == "list" => { "type": select(ordered == true => "ol", "ul"), "items": items[]{ ${runs} }.runs },
-    _type == "figure" => { "type": "img", "src": asset->url, "alt": coalesce(alt, ""), "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height }
+    _type == "figure" => { "type": "img", "src": asset->url, "alt": coalesce(alt, ""), "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },
+    _type == "video" => { "type": "video", "src": file.asset->url, "poster": poster.asset->url, "title": coalesce(title, ""), "width": coalesce(width, 1280), "height": coalesce(height, 720) }
   }
 `;
 
