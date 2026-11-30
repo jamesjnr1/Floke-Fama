@@ -6,7 +6,7 @@ import { Icon } from '@/components/ui/icon';
 import { getArticles } from '@/lib/data';
 import type { Article } from '@/data/articles';
 import { NewBadge } from '@/components/media/new-badge';
-import { siteStories, storyHref as hrefOf, type Story } from '@/data/site-stories';
+import { siteStories, storyHref as hrefOf, withSiteStories, type Story } from '@/data/site-stories';
 
 /** The stories after it: the Forbes Africa feature, the Mindray IVD awards and the University of Ghana partnership. */
 const featured = [
@@ -53,7 +53,11 @@ const Heading = () => (
 export async function FeaturedNews({ layout = chosen }: { layout?: NewsLayout }) {
   const articles = await getArticles();
   const picked = featured.map((s) => articles.find((a) => a.slug === s)).filter((a): a is Article => Boolean(a));
-  const stories: Story[] = [...siteStories, ...picked, ...articles.filter((a) => !picked.includes(a))].slice(0, 3);
+  // The site's own stories first (from the Studio when they are there), then the featured posts, then the newest
+  const all = withSiteStories(articles);
+  const own = siteStories.map((s) => all.find((a) => a.slug === s.slug)).filter((a): a is Story => Boolean(a));
+  const seen = new Set<string>();
+  const stories: Story[] = [...own, ...picked, ...all].filter((a) => !seen.has(a.slug) && Boolean(seen.add(a.slug))).slice(0, 3);
   if (!stories.length) return null;
   const [lead, ...rest] = stories;
 
