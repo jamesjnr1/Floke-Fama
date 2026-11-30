@@ -153,3 +153,38 @@ export async function ClosingCta() {
     </section>
   );
 }
+
+/**
+ * Ghana Club 100, 2026: the award poster beside the result, near the top of the home page, so every visitor sees it.
+ * Links to the news story and the Awards page.
+ */
+export function AwardSpotlight() {
+  return (
+    <section aria-labelledby="award-spotlight" className="bg-paper pt-16 md:pt-28">
+      <div className="mx-auto grid max-w-[1280px] items-center gap-10 px-5 md:px-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
+        <Reveal>
+          <Chip>Ghana Club 100 · 2026</Chip>
+          <h2 id="award-spotlight" className="display mt-4 text-[clamp(2rem,1.2rem+2.4vw,3.25rem)] text-ink">
+            No. 27 in Ghana. <span className="text-signal">No. 1 in Healthcare &amp; Pharmaceuticals.</span>
+          </h2>
+          <p className="no-justify mt-5 max-w-xl text-lg leading-relaxed text-ink-3">
+            At the 22nd Ghana Club 100 Awards, Flokefama was ranked among Ghana’s top companies and named sector lead in Healthcare and Pharmaceuticals, first in the sector again after the 21st edition.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button asChild arrow="right">
+              <Link href="/news/flokefama-honoured-at-the-22nd-ghana-club-100-awards">Read the story</Link>
+            </Button>
+            <Button asChild variant="outline" arrow="right">
+              <Link href="/awards">All awards</Link>
+            </Button>
+          </div>
+        </Reveal>
+        <Reveal delay={0.08} className="mx-auto w-full max-w-[460px]">
+          <div className="relative aspect-[720/958] overflow-hidden bg-midnight shadow-[0_40px_80px_-40px_rgb(11_21_16/0.6)]">
+            <Image src="/images/awards/ghana-club-100-2026-poster.webp" alt="Ghana Club 100 Awards 2026: Flokefama, No. 27, and Sector Lead No. 1 in Healthcare and Pharmaceuticals" fill sizes="(min-width: 1024px) 460px, 90vw" className="object-cover" />
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}

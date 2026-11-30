@@ -7,7 +7,7 @@ import { BeyondSupply } from '@/components/home/beyond-supply';
 import { Testimonials } from '@/components/home/testimonials';
 import { SolutionsInAction } from '@/components/home/solutions-in-action';
 import { FeaturedNews } from '@/components/home/featured-news';
-import { ClosingCta, PurposeCards, StatsBand, WhatWeDo } from '@/components/home/structured-home';
+import { AwardSpotlight, ClosingCta, PurposeCards, StatsBand, WhatWeDo } from '@/components/home/structured-home';
 
 export const revalidate = 600;
 
@@ -27,6 +27,7 @@ export default function HomePage() {
       <>
         <Hero />
         <StatsBand />
+        <AwardSpotlight />
         <WhatWeDo />
         <SolutionsInAction plain />
         {/* The pillars, in their original design, on the menu bar's deep forest-green gradient */}
