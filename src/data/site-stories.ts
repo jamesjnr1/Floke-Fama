@@ -141,6 +141,15 @@ export const gc100Story: Story = {
     gcPhoto('duo', 'Emmanuel Kenney and General Manager Mrs. Davida with the Ghana Club 100 2026 trophy', 720, 1080),
     gcPhoto('trio', 'Emmanuel Kenney, Mrs. Davida and a member of the Flokefama team with the Ghana Club 100 2026 trophy', 720, 1080),
     gcPhoto('red-carpet', 'Mrs. Davida, General Manager, at the 22nd Ghana Club 100 Awards', 720, 1080),
+    { type: 'h', text: 'In conversation with our CEO' },
+    {
+      type: 'p',
+      runs: [
+        { t: 'At the ceremony, Emmanuel Kenney spoke with the Ghana Club 100 team about what Flokefama does, what this year’s ranking means, and the company’s work across all 16 regions of Ghana. Looking ahead, he set the goal of moving into the top ten, as Flokefama grows its offerings and expands across West Africa.' },
+      ],
+    },
+    { type: 'quote', runs: [{ t: 'Our tagline is saving lives. We are the back end, ensuring that at the front end everything is done correctly.' }] },
+    { type: 'video', src: '/videos/ghana-club-100-2026-interview.mp4', poster: '/videos/ghana-club-100-2026-interview-poster.webp', title: 'Emmanuel Kenney, CEO of Flokefama, interviewed at the 22nd Ghana Club 100 Awards', width: 1280, height: 720 },
     { type: 'h', text: 'Thank you' },
     {
       type: 'p',
