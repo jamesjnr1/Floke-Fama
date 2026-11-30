@@ -155,8 +155,7 @@ export async function ClosingCta() {
 }
 
 /**
- * Ghana Club 100, 2026: the award poster beside the result, near the top of the home page, so every visitor sees it.
- * Links to the news story and the Awards page.
+ * Ghana Club 100, 2026: the award poster beside the result, at the top of the Awards page. Links to the news story.
  */
 export function AwardSpotlight() {
   return (
@@ -173,9 +172,6 @@ export function AwardSpotlight() {
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild arrow="right">
               <Link href="/news/flokefama-honoured-at-the-22nd-ghana-club-100-awards">Read the story</Link>
-            </Button>
-            <Button asChild variant="outline" arrow="right">
-              <Link href="/awards">All awards</Link>
             </Button>
           </div>
         </Reveal>
