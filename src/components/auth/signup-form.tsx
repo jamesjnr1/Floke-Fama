@@ -25,6 +25,14 @@ export function SignupForm({ next }: { next?: string }) {
     </label>
   );
 
+  if (state.sent)
+    return (
+      <div role="status" className="mt-8 rounded-xl bg-brand-50 p-6 text-ink-2">
+        <p className="text-lg font-semibold text-ink">Check your inbox</p>
+        <p className="mt-2 leading-relaxed">This is a Flokefama staff address. We’ve emailed a link to {state.sent}: open it within 30 minutes to choose your password and finish setting up your account.</p>
+      </div>
+    );
+
   return (
     <form action={action} noValidate className="mt-8 space-y-4">
       {next && <input type="hidden" name="next" value={next} />}

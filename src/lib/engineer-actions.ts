@@ -8,7 +8,7 @@ import { appwrite } from '@/lib/appwrite';
 import { accountExists, hashPassword, saveAccount } from '@/lib/auth/accounts';
 import { getAdminSession } from '@/lib/auth/server';
 import { approve, checkInvite, decline, forgetTeam, PENDING_PREFIX, setHead } from '@/lib/engineer-team';
-import { ENGINEER_ID_PREFIX } from '@/lib/auth/users';
+import { ENGINEER_ID_PREFIX, roleFor } from '@/lib/auth/users';
 import { sharedLimited } from '@/lib/shared-limit';
 import { engineerOrganisation, regions } from '@/lib/regions';
 import { textAdmins, textPerson } from '@/lib/sms';
@@ -57,6 +57,9 @@ export async function joinAsEngineer(_prev: JoinState, form: FormData): Promise<
   const ip = ((await headers()).get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown';
   if (await sharedLimited(`join:${ip}`, 10, 60 * 60_000)) return { errors: { form: 'Too many registrations from this connection. Please try again in an hour.' }, values };
   if (!appwrite) return { errors: { form: 'Registration isn’t open yet (the database isn’t connected). Please tell your manager.' }, values };
+  // An admin or sales address gets its role from the address: it can't be claimed through an engineer invite
+  const r = roleFor(d.email);
+  if (r === 'admin' || r === 'sales') return { errors: { email: 'This is a Flokefama staff address. Register it under Register on flokefama.com/login: we’ll email a link to confirm it.' }, values };
   const waiting = approvalOn();
   try {
     if (await accountExists(d.email)) return { errors: { email: 'There is already an account with this email. Sign in at the engineer portal instead.' }, values };
