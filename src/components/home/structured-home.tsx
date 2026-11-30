@@ -157,7 +157,7 @@ export async function ClosingCta() {
 
 /**
  * Ghana Club 100, 2026, featured at the top of the Awards page: a full-width deep green band with gold accents, the two
- * results as cards (gold No. 27, red No. 1 on cream) and the poster in a softly rounded frame. Links to the news story.
+ * results as large gold figures and the poster in a softly rounded frame. Links to the news story.
  */
 const gold = 'bg-[linear-gradient(180deg,#f6dd92_0%,#d9b65c_55%,#b8913a_100%)] bg-clip-text text-transparent';
 export function AwardSpotlight() {
@@ -170,22 +170,22 @@ export function AwardSpotlight() {
             Ghana Club 100 <br className="hidden sm:block" />
             Awards 2026<span className="text-[#e2c271]">.</span>
           </h2>
-          <dl className="mt-10 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border border-[#e2c271]/35 bg-white/[0.06] p-7 backdrop-blur-sm">
+          <dl className="mt-10 flex flex-wrap gap-x-16 gap-y-8">
+            <div>
               <dt className="sr-only">Overall ranking</dt>
-              <dd className={`text-[clamp(3rem,2.2rem+2.4vw,4.25rem)] font-bold leading-none tracking-[-0.04em] ${gold}`}>No. 27</dd>
-              <dd className="mt-4 text-white/80">Ranked among Ghana’s top 100 companies</dd>
+              <dd className={`text-[clamp(3.25rem,2.2rem+3vw,5rem)] font-bold leading-none tracking-[-0.04em] ${gold}`}>No. 27</dd>
+              <dd className="mt-3 max-w-[15rem] text-white/80">Ranked among Ghana’s top 100 companies</dd>
             </div>
-            <div className="rounded-2xl border border-[#e2c271]/50 bg-[#fbf7ee] p-7 text-ink">
+            <div>
               <dt className="sr-only">Sector ranking</dt>
-              <dd className="text-[clamp(3rem,2.2rem+2.4vw,4.25rem)] font-bold leading-none tracking-[-0.04em] text-signal">No. 1</dd>
-              <dd className="mt-4 text-ink-2">Sector Lead, Healthcare &amp; Pharmaceuticals</dd>
+              <dd className={`text-[clamp(3.25rem,2.2rem+3vw,5rem)] font-bold leading-none tracking-[-0.04em] ${gold}`}>No. 1</dd>
+              <dd className="mt-3 max-w-[15rem] text-white/80">Sector Lead, Healthcare &amp; Pharmaceuticals</dd>
             </div>
           </dl>
           <p className="no-justify mt-9 max-w-xl text-lg leading-relaxed text-white/80">First in the sector again after the 21st edition, organised by the Ghana Investment Promotion Authority (GIPA).</p>
           <Link
             href="/news/flokefama-honoured-at-the-22nd-ghana-club-100-awards"
-            className="group mt-9 inline-flex h-14 items-center gap-3 rounded-full bg-white px-8 font-semibold text-brand-800 ring-1 ring-[#e2c271]/60 transition hover:bg-[#fbf7ee]"
+            className="group mt-10 inline-flex h-14 items-center gap-3 bg-white px-8 font-semibold text-brand-800 ring-1 ring-[#e2c271]/60 transition hover:bg-[#fbf7ee]"
           >
             Read the story <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" aria-hidden />
           </Link>
