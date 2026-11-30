@@ -1,5 +1,4 @@
 import Image from 'next/image';
-import { ArrowRight } from 'lucide-react';
 import { getSite } from '@/lib/site';
 import Link from 'next/link';
 import { PurposeBlocks } from '@/components/about/purpose-blocks';
@@ -149,42 +148,6 @@ export async function ClosingCta() {
               <Image src={p.src} alt={p.alt} fill sizes="(min-width: 1024px) 220px, 33vw" className="object-contain p-4 md:p-6" />
             </div>
           ))}
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-/**
- * Ghana Club 100, 2026, featured at the top of the Awards page: a full-width deep green band, the two results as a short
- * headline with the figures in gold, and the poster in a softly rounded frame. Links to the news story.
- */
-const gold = 'bg-[linear-gradient(180deg,#f6dd92_0%,#d9b65c_55%,#b8913a_100%)] bg-clip-text text-transparent';
-export function AwardSpotlight() {
-  return (
-    <section aria-labelledby="award-spotlight" className="relative isolate overflow-hidden bg-[radial-gradient(120%_90%_at_15%_0%,#145a38_0%,#0b4129_45%,#06301f_100%)] py-20 text-white md:py-28">
-      <div className="mx-auto grid max-w-[1280px] items-center gap-14 px-5 md:px-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
-        <Reveal>
-          <p className="text-[0.85rem] font-semibold uppercase tracking-[0.16em] text-[#e2c271]">22nd Ghana Club 100</p>
-          <h2 id="award-spotlight" className="display mt-5 text-[clamp(2.5rem,1.4rem+3.2vw,4.25rem)] leading-[1.08] text-white">
-            <span className={`mr-[0.2em] ${gold}`}>No. 1</span> in Healthcare
-            <br />
-            <span className={`mr-[0.2em] ${gold}`}>No. 27</span> Overall
-          </h2>
-          <p className="no-justify mt-7 max-w-xl text-lg leading-relaxed text-white/80">Flokefama celebrates sector leadership at the Ghana Club 100 Awards 2026, organised by the Ghana Investment Promotion Authority (GIPA).</p>
-          <Link
-            href="/news/flokefama-honoured-at-the-22nd-ghana-club-100-awards"
-            className="group mt-10 inline-flex h-14 items-center gap-3 bg-white px-8 font-semibold text-brand-800 ring-1 ring-[#e2c271]/60 transition hover:bg-[#fbf7ee]"
-          >
-            Read the story <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" aria-hidden />
-          </Link>
-        </Reveal>
-        <Reveal delay={0.08} className="mx-auto w-full max-w-[440px]">
-          <div className="rounded-3xl border border-[#e2c271]/30 bg-white/[0.05] p-2.5 shadow-[0_60px_100px_-50px_rgb(0_0_0/0.9)]">
-            <div className="relative aspect-[720/958] overflow-hidden rounded-2xl bg-midnight">
-              <Image src="/images/awards/ghana-club-100-2026-poster.webp" alt="Ghana Club 100 Awards 2026: Flokefama, No. 27, and Sector Lead No. 1 in Healthcare and Pharmaceuticals" fill sizes="(min-width: 1024px) 440px, 90vw" className="object-cover" />
-            </div>
-          </div>
         </Reveal>
       </div>
     </section>
