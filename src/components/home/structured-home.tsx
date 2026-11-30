@@ -157,7 +157,7 @@ export async function ClosingCta() {
 
 /**
  * Ghana Club 100, 2026, featured at the top of the Awards page: a full-width deep green band, the two results as a short
- * headline with the figures in Flokefama red (a lighter shade, readable on the green), and the poster in a softly rounded frame. Links to the news story.
+ * headline with the figures in Flokefama red (the logo's red), and the poster in a softly rounded frame. Links to the news story.
  */
 export function AwardSpotlight() {
   return (
@@ -166,9 +166,9 @@ export function AwardSpotlight() {
         <Reveal>
           <p className="text-[0.85rem] font-semibold uppercase tracking-[0.16em] text-[#e2c271]">22nd Ghana Club 100</p>
           <h2 id="award-spotlight" className="display mt-5 text-[clamp(2.5rem,1.4rem+3.2vw,4.25rem)] leading-[1.08] text-white">
-            <span className="mr-[0.2em] text-[#ff4d55]">No. 1</span> in Healthcare
+            <span className="mr-[0.2em] text-[#ED1C24]">No. 1</span> in Healthcare
             <br />
-            <span className="mr-[0.2em] text-[#ff4d55]">No. 27</span> Overall
+            <span className="mr-[0.2em] text-[#ED1C24]">No. 27</span> Overall
           </h2>
           <p className="no-justify mt-7 max-w-xl text-lg leading-relaxed text-white/80">Flokefama celebrates sector leadership at the Ghana Club 100 Awards 2026, organised by the Ghana Investment Promotion Authority (GIPA).</p>
           <Link
