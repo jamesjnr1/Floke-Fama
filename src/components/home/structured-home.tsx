@@ -155,29 +155,43 @@ export async function ClosingCta() {
 }
 
 /**
- * Ghana Club 100, 2026: the award poster beside the result, at the top of the Awards page. Links to the news story.
+ * Ghana Club 100, 2026, featured at the top of the Awards page: a deep green panel with the two results as large
+ * figures, and the poster in a white frame beside them. Links to the news story.
  */
 export function AwardSpotlight() {
   return (
-    <section aria-labelledby="award-spotlight" className="bg-paper pt-16 md:pt-28">
-      <div className="mx-auto grid max-w-[1280px] items-center gap-10 px-5 md:px-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
-        <Reveal>
-          <Chip>Ghana Club 100 · 2026</Chip>
-          <h2 id="award-spotlight" className="display mt-4 text-[clamp(2rem,1.2rem+2.4vw,3.25rem)] text-ink">
-            No. 27 in Ghana. <span className="text-signal">No. 1 in Healthcare &amp; Pharmaceuticals.</span>
-          </h2>
-          <p className="no-justify mt-5 max-w-xl text-lg leading-relaxed text-ink-3">
-            At the 22nd Ghana Club 100 Awards, Flokefama was ranked among Ghana’s top companies and named sector lead in Healthcare and Pharmaceuticals, first in the sector again after the 21st edition.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild arrow="right">
+    <section aria-labelledby="award-spotlight" className="bg-paper pb-8 pt-24 md:pb-12 md:pt-36">
+      <div className="mx-auto max-w-[1280px] px-5 md:px-10">
+        <Reveal className={`relative isolate grid items-center gap-12 px-6 pb-10 pt-12 text-white md:px-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:py-16 ${green}`}>
+          <div>
+            <p className="inline-block w-fit bg-white/10 px-2.5 py-1 text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-brand-300">22nd edition · 18 November 2026</p>
+            <h2 id="award-spotlight" className="display mt-4 text-[clamp(2rem,1.2rem+2.4vw,3.25rem)] text-white">
+              Ghana Club 100 Awards 2026<span className="text-signal">.</span>
+            </h2>
+            <dl className="mt-10 grid gap-4 sm:grid-cols-2">
+              <div className="bg-white/[0.07] p-6">
+                <dt className="sr-only">Overall ranking</dt>
+                <dd className="text-[clamp(3rem,2.2rem+2.4vw,4.5rem)] font-bold leading-none tracking-[-0.04em]">No. 27</dd>
+                <dd className="mt-3 text-white/80">Among Ghana’s top 100 companies</dd>
+              </div>
+              <div className="bg-white p-6 text-ink">
+                <dt className="sr-only">Sector ranking</dt>
+                <dd className="text-[clamp(3rem,2.2rem+2.4vw,4.5rem)] font-bold leading-none tracking-[-0.04em] text-signal">No. 1</dd>
+                <dd className="mt-3 text-ink-2">Sector lead, Healthcare &amp; Pharmaceuticals</dd>
+              </div>
+            </dl>
+            <p className="no-justify mt-8 max-w-xl text-lg leading-relaxed text-white/80">First in the sector again after the 21st edition, organised by the Ghana Investment Promotion Authority.</p>
+            <Button asChild size="lg" arrow="right" className="mt-8 bg-white text-brand-800 hover:bg-white/90">
               <Link href="/news/flokefama-honoured-at-the-22nd-ghana-club-100-awards">Read the story</Link>
             </Button>
           </div>
-        </Reveal>
-        <Reveal delay={0.08} className="mx-auto w-full max-w-[460px]">
-          <div className="relative aspect-[720/958] overflow-hidden bg-midnight shadow-[0_40px_80px_-40px_rgb(11_21_16/0.6)]">
-            <Image src="/images/awards/ghana-club-100-2026-poster.webp" alt="Ghana Club 100 Awards 2026: Flokefama, No. 27, and Sector Lead No. 1 in Healthcare and Pharmaceuticals" fill sizes="(min-width: 1024px) 460px, 90vw" className="object-cover" />
+          {/* The poster in a white frame */}
+          <div className="mx-auto w-full max-w-[420px]">
+            <div className="bg-white p-3 shadow-[0_50px_90px_-40px_rgb(0_0_0/0.75)]">
+              <div className="relative aspect-[720/958] overflow-hidden bg-midnight">
+                <Image src="/images/awards/ghana-club-100-2026-poster.webp" alt="Ghana Club 100 Awards 2026: Flokefama, No. 27, and Sector Lead No. 1 in Healthcare and Pharmaceuticals" fill sizes="(min-width: 1024px) 420px, 90vw" className="object-cover" />
+              </div>
+            </div>
           </div>
         </Reveal>
       </div>
