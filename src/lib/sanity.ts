@@ -18,6 +18,27 @@ export const sanity: SanityClient | null = projectId
     })
   : null;
 
+const readToken = process.env.SANITY_API_READ_TOKEN?.trim();
+/** Whether the Studio's Preview can show unpublished changes (it needs a read token in SANITY_API_READ_TOKEN). */
+export const previewReady = Boolean(sanity && readToken);
+
+/**
+ * A Studio query. Normally the published content, cached for `revalidate` seconds (cleared by the publish webhook);
+ * in the Studio's Preview (draft mode, app/api/draft-mode) the latest unpublished changes, never cached.
+ */
+export async function cmsFetch<T>(query: string, params: Record<string, string>, revalidate: number): Promise<T> {
+  if (!sanity) throw new Error('Sanity is not configured');
+  let draft = false;
+  try {
+    const { draftMode } = await import('next/headers');
+    draft = (await draftMode()).isEnabled;
+  } catch {
+    // Outside a request (build time): published content
+  }
+  if (draft && readToken) return sanity.withConfig({ perspective: 'drafts', token: readToken, useCdn: false }).fetch<T>(query, params, { cache: 'no-store' });
+  return sanity.fetch<T>(query, params, { next: { revalidate, tags: ['cms'] } });
+}
+
 const productFields = `
   "slug": slug.current, "createdAt": _createdAt, name, brand, "category": category->slug.current, summary,
   "image": image.asset->url, "gallery": gallery[].asset->url, highlights, specs[]{label, value}, specsVerified,

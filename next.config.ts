@@ -39,7 +39,8 @@ const ga = {
   // www.google.com: Google signals (demographics), which GA4 sends alongside each page view
   connect: 'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com',
 };
-const baseline = `frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'${process.env.VERCEL ? '; upgrade-insecure-requests' : ''}`;
+// The Studio (flokefama.sanity.studio) shows pages in its Preview tab
+const baseline = `frame-ancestors 'self' https://flokefama.sanity.studio; object-src 'none'; base-uri 'self'; form-action 'self'${process.env.VERCEL ? '; upgrade-insecure-requests' : ''}`;
 const policy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' ${chat.script} ${ga.script} https://cdn.jsdelivr.net${preview}${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
@@ -64,7 +65,7 @@ const csp =
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-DNS-Prefetch-Control', value: 'on' },
-  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  // No X-Frame-Options: frame-ancestors in the Content-Security-Policy says who may show the site in a frame
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(self), usb=(), browsing-topics=()' },
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },

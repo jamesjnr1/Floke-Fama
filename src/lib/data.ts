@@ -2,7 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { articles as seedArticles, type Article } from '@/data/articles';
 import * as seed from '@/data/seed';
-import { queries, sanity } from '@/lib/sanity';
+import { cmsFetch, queries, sanity } from '@/lib/sanity';
 import type { Category, EventItem, Metric, Milestone, Product } from '@/lib/types';
 import { leadRank } from '@/data/shop-lead';
 import { categoryOf, retiredCategorySlugs } from '@/lib/categories';
@@ -19,7 +19,7 @@ export const revalidate = 600;
 async function fromCms<T>(query: string, fallback: T, params: Record<string, string> = {}): Promise<T> {
   if (!sanity) return fallback;
   try {
-    const result = await sanity.fetch<T>(query, params, { next: { revalidate, tags: ['cms'] } });
+    const result = await cmsFetch<T>(query, params, revalidate);
     return result ?? fallback;
   } catch (error) {
     console.error('[cms] falling back to seed data:', error);

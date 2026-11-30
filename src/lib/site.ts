@@ -1,7 +1,7 @@
 import 'server-only';
 import { pageText, type RawPageText } from '@/lib/page-text';
 import { cache } from 'react';
-import { sanity } from '@/lib/sanity';
+import { cmsFetch, sanity } from '@/lib/sanity';
 import { visibleBrands } from '@/data/seed';
 import { noticeColours, noticeIcons, safeNoticeHref, type NoticeColour } from '@/lib/notice';
 import { defaultSite, withDerived, type Award, type EsgPillar, type EventAlbum, type Faq, type HeroMedia, type Logo, type PageHeader, type PageKey, type Photo, type SiteContent, type Solution } from '@/lib/site-content';
@@ -172,7 +172,7 @@ function merge(raw: Raw | null): SiteContent {
 export const getSite = cache(async (): Promise<SiteContent> => {
   if (!sanity) return defaultSite;
   try {
-    const raw = await sanity.fetch<Raw | null>(query, {}, { next: { revalidate: 600, tags: ['cms'] } });
+    const raw = await cmsFetch<Raw | null>(query, {}, 600);
     return merge(raw);
   } catch (error) {
     console.error('[cms] site content: falling back to built-in content:', error);
