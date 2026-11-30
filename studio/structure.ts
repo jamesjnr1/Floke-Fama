@@ -4,6 +4,7 @@ import { BarChartIcon } from '@sanity/icons/BarChart';
 import { CalendarIcon } from '@sanity/icons/Calendar';
 import { ClockIcon } from '@sanity/icons/Clock';
 import { ComposeIcon } from '@sanity/icons/Compose';
+import { HeartIcon } from '@sanity/icons/Heart';
 import { DocumentTextIcon } from '@sanity/icons/DocumentText';
 import { PackageIcon } from '@sanity/icons/Package';
 import { SparklesIcon } from '@sanity/icons/Sparkles';
@@ -49,6 +50,7 @@ export const structure: StructureResolver = (S) =>
         ),
       S.divider(),
       S.listItem().title('Website text & settings').icon(ComposeIcon).child(S.document().schemaType('siteContent').documentId('siteContent').title('Website text & settings')),
+      S.listItem().title('CSR page').icon(HeartIcon).child(S.document().schemaType('csrPage').documentId('csrPage').title('CSR page')),
       // The first two figures are the home page's big numbers
       S.listItem().title('Home page figures').icon(BarChartIcon).child(S.documentTypeList('metric').title('Home page figures')),
     ]);

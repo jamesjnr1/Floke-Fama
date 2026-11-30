@@ -29,6 +29,11 @@ const runs = `runs[]{ t, b, i, hl, href }`;
 const articleFields = `
   "slug": slug.current, title, date, "categories": coalesce(categories, []), excerpt, source,
   "image": select(defined(cover.asset) => { "src": cover.asset->url, "alt": coalesce(cover.alt, title), "width": cover.asset->metadata.dimensions.width, "height": cover.asset->metadata.dimensions.height }),
+  "body": body[]{
+    ...,
+    _type == "figure" => { _type, "src": asset->url, alt, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },
+    _type == "video" => { _type, "src": file.asset->url, "poster": poster.asset->url, title, width, height }
+  },
   "blocks": blocks[]{
     _type == "heading" => { "type": "h", text },
     _type == "paragraph" => { "type": "p", ${runs} },
