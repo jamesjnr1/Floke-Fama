@@ -37,12 +37,16 @@ const group = (blocks: Block[]): Item[] =>
 function Gallery({ imgs }: { imgs: Img[] }) {
   const upright = imgs.every((m) => m.height > m.width);
   const wide = imgs.every((m) => m.width >= m.height);
-  const cols = imgs.length === 2 || imgs.length === 4 ? 'grid-cols-2' : 'grid-cols-2 md:grid-cols-3';
+  // Three wide photos: the first large across the top, the other two side by side under it
+  const lead = wide && imgs.length === 3;
+  // Five: three across, then the last two centred under them (same size)
+  const five = imgs.length === 5;
+  const cols = lead || imgs.length === 2 || imgs.length === 4 ? 'grid-cols-2' : five ? 'grid-cols-2 md:grid-cols-6' : 'grid-cols-2 md:grid-cols-3';
   return (
     <div className={cn('!my-10 grid gap-3 last:!mb-0', cols)}>
-      {imgs.map((m) => (
-        <figure key={m.src} className={cn('relative overflow-hidden rounded-lg border border-line bg-mist', upright ? 'aspect-[3/4]' : wide ? 'aspect-[4/3]' : 'aspect-square')}>
-          <Image src={m.src} alt={m.alt} fill sizes="(min-width: 768px) 520px, 50vw" className="object-cover object-[50%_30%]" />
+      {imgs.map((m, i) => (
+        <figure key={m.src} className={cn('relative overflow-hidden rounded-lg border border-line bg-mist', upright ? 'aspect-[3/4]' : wide ? 'aspect-[3/2]' : 'aspect-square', lead && i === 0 && 'col-span-2', five && 'md:col-span-2', five && i === 3 && 'md:col-start-2', five && i === 4 && 'max-md:col-start-1 max-md:col-span-2 max-md:mx-auto max-md:w-1/2')}>
+          <Image src={m.src} alt={m.alt} fill sizes={lead && i === 0 ? '(min-width: 768px) 900px, 100vw' : '(min-width: 768px) 520px, 50vw'} className="object-cover object-[50%_30%]" />
         </figure>
       ))}
     </div>
