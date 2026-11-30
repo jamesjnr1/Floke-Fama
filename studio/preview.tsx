@@ -41,15 +41,20 @@ export function PreviewPane(props: { document: { displayed: Doc } }) {
   const [width, setWidth] = useState<'100%' | '390px'>('100%');
   const opened = useRef(false);
 
-  // First: a one-time secret, then the site turns on its preview and opens the page
+  // First (once the document has loaded, so its web address is known): a one-time secret, then the site turns on its
+  // preview and opens the page
+  const ready = Boolean(doc?._type);
   useEffect(() => {
+    if (!ready || opened.current) return;
     let live = true;
+    const first = pathFor(doc);
+    setPath(first);
     createPreviewSecret(client, 'flokefama-preview', typeof window !== 'undefined' ? window.location.href : '', user?.id)
       .then(({ secret }) => {
         if (!live) return;
         const u = new URL('/api/draft-mode/enable', SITE);
         u.searchParams.set('sanity-preview-secret', secret);
-        u.searchParams.set('sanity-preview-pathname', path);
+        u.searchParams.set('sanity-preview-pathname', first);
         setSrc(u.toString());
         opened.current = true;
       })
@@ -57,8 +62,8 @@ export function PreviewPane(props: { document: { displayed: Doc } }) {
     return () => {
       live = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per opened tab
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the document has loaded
+  }, [ready]);
 
   // After that: reload the page a moment after the last change (and follow a changed web address)
   const key = useMemo(() => JSON.stringify(doc ?? {}), [doc]);
@@ -67,9 +72,8 @@ export function PreviewPane(props: { document: { displayed: Doc } }) {
     const t = setTimeout(() => {
       const next = pathFor(doc);
       setPath(next);
-      const u = new URL(next, SITE);
-      u.searchParams.set('preview', String(Date.now()));
-      setSrc(u.toString());
+      const [p, hash] = next.split('#');
+      setSrc(`${SITE}${p}?preview=${Date.now()}${hash ? `#${hash}` : ''}`);
     }, 1500);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on each change of the document

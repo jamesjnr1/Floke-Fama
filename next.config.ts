@@ -39,8 +39,8 @@ const ga = {
   // www.google.com: Google signals (demographics), which GA4 sends alongside each page view
   connect: 'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com',
 };
-// The Studio (flokefama.sanity.studio) shows pages in its Preview tab
-const baseline = `frame-ancestors 'self' https://flokefama.sanity.studio; object-src 'none'; base-uri 'self'; form-action 'self'${process.env.VERCEL ? '; upgrade-insecure-requests' : ''}`;
+// The Studio shows pages in its Preview tab: at flokefama.sanity.studio, also when opened inside sanity.io's dashboard
+const baseline = `frame-ancestors 'self' https://flokefama.sanity.studio https://*.sanity.studio https://www.sanity.io https://sanity.io; object-src 'none'; base-uri 'self'; form-action 'self'${process.env.VERCEL ? '; upgrade-insecure-requests' : ''}`;
 const policy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' ${chat.script} ${ga.script} https://cdn.jsdelivr.net${preview}${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
