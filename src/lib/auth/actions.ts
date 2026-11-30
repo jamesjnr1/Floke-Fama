@@ -11,6 +11,7 @@ import { AccountsUnavailable, accountExists, findAccount, findSavedAccount, hash
 import { ADMIN_COOKIE, cookieFor, ENGINEER_COOKIE, nextFor, safeNext, SESSION_COOKIE, sessionCookie, signSession, type SessionUser } from '@/lib/auth/session';
 import { getAdminSession, getConsoleSession, getEngineerSession, getSession } from '@/lib/auth/server';
 import { roleFor } from '@/lib/auth/users';
+import { sendStaffLink } from '@/lib/auth/staff-signup';
 import { ensureFacility, facilityActive } from '@/lib/facility-registry';
 import { engineerOrganisation, isHeadOrganisation, regions } from '@/lib/regions';
 import { appwrite } from '@/lib/appwrite';
@@ -24,6 +25,8 @@ export interface LoginState {
 export interface SignupState {
   errors?: Partial<Record<'name' | 'organisation' | 'phone' | 'email' | 'password' | 'confirm' | 'form', string>>;
   values?: Record<string, string>;
+  /** A staff address: the confirmation link was emailed to it (lib/auth/staff-signup.ts) */
+  sent?: string;
 }
 
 const credentials = z.object({
@@ -144,6 +147,15 @@ export async function register(_prev: SignupState, form: FormData): Promise<Sign
   const taken = await guarded(() => accountExists(d.email));
   if (!taken.ok) return { errors: { form: UNAVAILABLE }, values };
   if (taken.value) return { errors: { email: 'There is already an account with this email. Sign in instead.' }, values };
+  // A staff address gets its role from the address alone, so its owner must prove the inbox: email a link, make nothing
+  if (roleFor(d.email) !== 'client') {
+    if (await sharedLimited(`staff-link:${d.email.trim().toLowerCase()}`, 3, 60 * 60_000)) return { sent: d.email };
+    const sent = await sendStaffLink({ name: d.name, email: d.email.trim().toLowerCase(), phone: showPhone(d.phone) }).catch((e) => {
+      console.error('[register] staff link not sent:', e);
+      return false;
+    });
+    return sent ? { sent: d.email } : { errors: { form: 'We couldn’t send the confirmation email. Please call +233 53 339 2863.' }, values };
+  }
   // One account per hospital: the portal shows a hospital everything filed under its name, so a second account with
   // the same name (whatever the capitals, spaces or dashes) would see another hospital's equipment and requests
   if (roleFor(d.email) === 'client') {
