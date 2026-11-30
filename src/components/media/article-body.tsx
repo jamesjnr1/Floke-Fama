@@ -47,7 +47,7 @@ function Gallery({ imgs }: { imgs: Img[] }) {
   return (
     <div className={cn('!my-10 grid gap-3 last:!mb-0', cols)}>
       {imgs.map((m, i) => (
-        <figure key={m.src} className={cn('relative overflow-hidden rounded-lg border border-line bg-mist', upright ? 'aspect-[3/4]' : wide ? 'aspect-[3/2]' : 'aspect-square', lead && i === 0 && 'col-span-2')}>
+        <figure key={m.src} className={cn('relative overflow-hidden border border-line bg-mist', upright ? 'aspect-[3/4]' : wide ? 'aspect-[3/2]' : 'aspect-square', lead && i === 0 && 'col-span-2')}>
           <Image src={m.src} alt={m.alt} fill sizes={lead && i === 0 ? '(min-width: 768px) 900px, 100vw' : '(min-width: 768px) 520px, 50vw'} className="object-cover object-[50%_30%]" />
         </figure>
       ))}
@@ -107,7 +107,7 @@ export function ArticleBody({ blocks }: { blocks: Block[] }) {
           case 'img':
             return (
               // Sized to read comfortably: upright photos narrower than wide ones, both centred
-              <figure key={i} className={cn('!mx-auto !my-10 overflow-hidden rounded-lg last:!mb-0 border border-line bg-paper', b.height > b.width ? 'max-w-[400px]' : 'max-w-[680px]')}>
+              <figure key={i} className={cn('!mx-auto !my-10 overflow-hidden last:!mb-0 border border-line bg-paper', b.height > b.width ? 'max-w-[400px]' : 'max-w-[680px]')}>
                 <Image src={b.src} alt={b.alt} width={b.width} height={b.height} sizes="(min-width: 768px) 680px, 100vw" className="h-auto w-full" />
                 {b.alt && b.caption !== false && <figcaption className="border-t border-line px-5 py-3 text-sm text-ink-3">{b.alt}</figcaption>}
               </figure>
