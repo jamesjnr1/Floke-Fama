@@ -112,7 +112,8 @@ export function pulseEvent(n: string, v?: string) {
 
 export function Pulse() {
   const pathname = usePathname();
-  const off = pathname.startsWith('/monitor');
+  // Not counted: the site monitor itself, and pages shown in the Studio's Preview tab (in a frame)
+  const off = pathname.startsWith('/monitor') || (typeof window !== 'undefined' && window.self !== window.top);
 
   useReportWebVitals((m) => {
     if (off || !['LCP', 'INP', 'CLS', 'TTFB', 'FCP'].includes(m.name)) return;
