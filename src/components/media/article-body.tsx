@@ -23,12 +23,16 @@ function Runs({ runs }: { runs: Run[] }) {
 type Img = Extract<Block, { type: 'img' }>;
 type Item = Block | { type: 'gallery'; imgs: Img[] };
 
-/** Photos that follow one another become one gallery (a grid), so they read as a set rather than one by one. */
+/**
+ * Photos that follow one another become one gallery (a grid), so they read as a set rather than one by one. Wide and
+ * upright photos make separate galleries, so each keeps its own shape instead of being cropped square.
+ */
+const tall = (m: { width?: number; height?: number }) => (m.height ?? 0) > (m.width ?? 0);
 const group = (blocks: Block[]): Item[] =>
   blocks.reduce<Item[]>((out, b) => {
     const last = out[out.length - 1];
-    if (b.type === 'img' && last?.type === 'gallery') last.imgs.push(b);
-    else if (b.type === 'img' && last?.type === 'img') out[out.length - 1] = { type: 'gallery', imgs: [last, b] };
+    if (b.type === 'img' && last?.type === 'gallery' && tall(last.imgs[0]) === tall(b)) last.imgs.push(b);
+    else if (b.type === 'img' && last?.type === 'img' && tall(last) === tall(b)) out[out.length - 1] = { type: 'gallery', imgs: [last, b] };
     else out.push(b);
     return out;
   }, []);
