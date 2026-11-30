@@ -115,9 +115,9 @@ export const gc100Story: Story = {
       type: 'p',
       runs: [
         { t: 'The company was ranked ' },
-        { t: 'No. 27', b: true },
+        { t: 'No. 27', b: true, hl: true },
         { t: ' in the Ghana Club 100 rankings for 2026 and named ' },
-        { t: 'sector lead, No. 1 in Healthcare and Pharmaceuticals', b: true },
+        { t: 'sector lead, No. 1 in Healthcare and Pharmaceuticals', b: true, hl: true },
         { t: '.' },
       ],
     },

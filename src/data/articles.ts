@@ -1,7 +1,7 @@
 /* Generated from the posts on the current flokefama.com by the news import. Do not edit by hand: titles, dates,
  * categories, text and images are as published there. `source` is the post's path on the current site (used for redirects). */
 
-export type Run = { t: string; b?: boolean; i?: boolean; href?: string };
+export type Run = { t: string; b?: boolean; i?: boolean; href?: string; /** Highlighted, like a highlighter pen */ hl?: boolean };
 export type Block =
   | { type: 'h'; text: string }
   | { type: 'p' | 'quote'; runs: Run[] }
