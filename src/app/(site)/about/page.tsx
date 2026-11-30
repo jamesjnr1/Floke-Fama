@@ -19,7 +19,7 @@ import { getSite } from '@/lib/site';
 export const revalidate = 600;
 
 export const metadata: Metadata = {
-  title: 'About Us',
+  title: 'About Us: Mindray Distributor in Ghana Since 2008',
   description: 'Founded in 2008, Flokefama delivers world-class healthcare equipment across Ghana and West Africa. Our story, mission, vision and core values.',
   alternates: { canonical: '/about' },
 };

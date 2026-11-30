@@ -8,7 +8,7 @@ import { getSite } from '@/lib/site';
 import { telHref } from '@/lib/utils';
 
 export const metadata: Metadata = {
-  title: 'Technical Support',
+  title: 'Medical Equipment Repairs & Support in Ghana',
   description: 'Installation, preventive maintenance, troubleshooting and repairs from Flokefama’s engineers. Report a fault or request technical assistance.',
   alternates: { canonical: '/support' },
 };
