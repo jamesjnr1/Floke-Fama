@@ -92,7 +92,7 @@ export async function SimpleHero({ design = heroDesign }: { design?: HeroDesign 
               </span>
             </h1>
             <p className="no-justify mt-6 max-w-[820px] text-[clamp(1.125rem,0.95rem+0.6vw,1.4375rem)] leading-relaxed text-white/90 lg:max-w-[960px]">
-              Sterilisation, laboratory, respiratory, imaging, monitoring and emergency equipment: supplied, installed and supported for hospitals and laboratories across Ghana and West Africa since 2008.
+              {hero.lead}
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Button asChild size="lg" arrow="up-right" className="bg-white text-[#00703A] hover:bg-white/90">
