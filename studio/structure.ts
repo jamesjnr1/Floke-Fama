@@ -1,5 +1,4 @@
-import type { DefaultDocumentNodeResolver, StructureResolver } from 'sanity/structure';
-import { PreviewPane } from './preview';
+import type { StructureResolver } from 'sanity/structure';
 import { ArchiveIcon } from '@sanity/icons/Archive';
 import { BarChartIcon } from '@sanity/icons/BarChart';
 import { CalendarIcon } from '@sanity/icons/Calendar';
@@ -50,12 +49,8 @@ export const structure: StructureResolver = (S) =>
             ]),
         ),
       S.divider(),
-      S.listItem().title('Website text & settings').icon(ComposeIcon).child(S.document().schemaType('siteContent').documentId('siteContent').title('Website text & settings').views([S.view.form(), S.view.component(PreviewPane).title('Preview')])),
-      S.listItem().title('CSR page').icon(HeartIcon).child(S.document().schemaType('csrPage').documentId('csrPage').title('CSR page').views([S.view.form(), S.view.component(PreviewPane).title('Preview')])),
+      S.listItem().title('Website text & settings').icon(ComposeIcon).child(S.document().schemaType('siteContent').documentId('siteContent').title('Website text & settings')),
+      S.listItem().title('CSR page').icon(HeartIcon).child(S.document().schemaType('csrPage').documentId('csrPage').title('CSR page')),
       // The first two figures are the home page's big numbers
       S.listItem().title('Home page figures').icon(BarChartIcon).child(S.documentTypeList('metric').title('Home page figures')),
     ]);
-
-/** Every document that appears on the website gets a Preview tab beside its form (studio/preview.tsx). */
-export const defaultDocumentNode: DefaultDocumentNodeResolver = (S, { schemaType }) =>
-  ['product', 'category', 'article', 'event', 'metric', 'siteContent', 'csrPage'].includes(schemaType) ? S.document().views([S.view.form(), S.view.component(PreviewPane).title('Preview')]) : S.document();
