@@ -3,7 +3,7 @@ import { sendHtmlEmail, supportEmailConfigured } from '@/lib/support-email';
 import { siteUrl } from '@/lib/utils';
 
 /**
- * The site monitor's emails to the site's manager (MONITOR_REPORT_TO, set in Vercel; several addresses separated by commas): the
+ * The emails to the site's manager (the 9:00 daily report and the alert when something breaks) (MONITOR_REPORT_TO, set in Vercel; several addresses separated by commas): the
  * morning report and the alert when something breaks. Once MONITOR_REPORT_TO is set these go to the site's manager alone, in the
  * dashboard's own design, and the admin console's plain versions stop. Without it, nothing changes for the admins.
  */
@@ -71,14 +71,14 @@ export function renderOwnerMail(m: OwnerMail) {
 <div style="display:none;max-height:0;overflow:hidden">${esc(m.intro)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff"><tr><td align="center" style="padding:36px 20px">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="width:560px;max-width:100%">
-<tr><td style="font:700 13px ${font};color:#007a4d;letter-spacing:0.06em">FLOKEFAMA <span style="font-weight:500;color:#8a989c;letter-spacing:0">&nbsp;·&nbsp; Site monitor</span></td></tr>
+<tr><td style="font:700 13px ${font};color:#007a4d;letter-spacing:0.06em">FLOKEFAMA <span style="font-weight:500;color:#8a989c;letter-spacing:0">&nbsp;·&nbsp; Daily report</span></td></tr>
 <tr><td style="padding:26px 0 0;font:400 13px ${font};color:#6b7b80">${esc(m.kicker)}</td></tr>
 <tr><td style="padding:4px 0 0;font:700 24px/1.25 ${font};color:#16232a;letter-spacing:-0.01em">${esc(m.heading)}</td></tr>
 <tr><td style="padding:8px 0 0;font:400 15px/1.6 ${font};color:#33444b">${esc(m.intro)}</td></tr>
 ${status}
 ${tileRows.length ? `<tr><td style="padding:22px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="${line}">${tileRows.join('')}</table></td></tr>` : '<tr><td height="22"></td></tr>'}
 ${sections}
-<tr><td style="padding:24px 0 0;${line}"><a href="${siteUrl}/monitor" style="display:inline-block;background:#007a4d;color:#ffffff;font:600 14px ${font};text-decoration:none;padding:11px 20px;border-radius:8px">Open the site monitor</a></td></tr>
+<tr><td style="padding:24px 0 0;${line}"><a href="${siteUrl}" style="display:inline-block;background:#007a4d;color:#ffffff;font:600 14px ${font};text-decoration:none;padding:11px 20px;border-radius:8px">Open flokefama.com</a></td></tr>
 <tr><td style="padding:22px 0 0;font:400 12px/1.6 ${font};color:#8a989c">${esc(m.footer)}</td></tr>
 </table></td></tr></table></body></html>`;
   const text = [
@@ -86,7 +86,7 @@ ${sections}
     ...(m.status ? [m.status.text, ...(m.status.items ?? []).map((x) => `- ${x}`), ''] : []),
     ...tiles.map((t) => `${t.label}: ${t.value}${t.note ? ` (${t.note})` : ''}`), '',
     ...(m.sections ?? []).flatMap((s) => [s.title, ...(s.rows?.map(([k, v]) => `  ${k}: ${v}`) ?? s.lines?.map((l) => `  ${l}`) ?? [`  ${s.empty ?? 'None'}`]), '']),
-    `Open the site monitor: ${siteUrl}/monitor`,
+    `flokefama.com: ${siteUrl}`,
   ].join('\n');
   return { html, text };
 }
@@ -94,5 +94,5 @@ ${sections}
 /** Sends one of the site monitor's emails to the site's manager. False when MONITOR_REPORT_TO or email isn't set up. */
 export async function sendOwnerMail(m: OwnerMail) {
   if (!ownerMailOn()) return false;
-  return sendHtmlEmail({ to: ownerEmails(), subject: m.subject, senderName: 'Flokefama Site monitor', ...renderOwnerMail(m) });
+  return sendHtmlEmail({ to: ownerEmails(), subject: m.subject, senderName: 'Flokefama Daily report', ...renderOwnerMail(m) });
 }

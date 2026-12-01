@@ -40,7 +40,7 @@ export async function sendDailyReport(now = Date.now()) {
   const list = (xs: string[]) => (xs.length ? xs.slice(0, 8).join('\n') + (xs.length > 8 ? `\n…and ${xs.length - 8} more` : '') : 'None');
   const day = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Accra' }).format(new Date(now));
   if (owner) {
-    // Yesterday on the site, from the site monitor's own records
+    // Yesterday on the site, from the site's own visit records (components/pulse.tsx)
     const [y] = await daySummaries(2, now).catch(() => []);
     const top = (m: Record<string, number>, n: number) => Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]): [string, string] => [k, v.toLocaleString('en-GB')]);
     const mins = (secs: number) => (secs < 60 ? `${Math.round(secs)}s` : `${Math.floor(secs / 60)}m ${String(Math.round(secs % 60)).padStart(2, '0')}s`);
@@ -68,7 +68,7 @@ export async function sendDailyReport(now = Date.now()) {
         { title: 'Texts (SMS)', lines: [`${texts.length - failed.length} sent${failed.length ? `, ${failed.length} not sent` : ''}${sms?.ok ? ` · ${sms.detail}` : ''}`] },
         { title: 'Errors', lines: errors.slice(0, 8).map((e) => `${e.area} ${e.path}: ${e.message}${e.count > 1 ? ` (${e.count}×)` : ''}`), empty: 'No errors in the last 24 hours.' },
       ],
-      footer: 'Your morning report from the Flokefama site monitor, sent to you alone at 9:00 each day.',
+      footer: 'Your daily report from flokefama.com, sent to you alone at 9:00 each day.',
     });
     return { sent: true, to: 'manager', problems: problems.length };
   }
