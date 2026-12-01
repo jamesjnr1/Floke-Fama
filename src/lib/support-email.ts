@@ -1,4 +1,5 @@
 import 'server-only';
+import { esc as escape, renderEmail, type EmailIcon } from '@/lib/email-layout';
 
 /**
  * Support requests by email, through Brevo (brevo.com, free for up to 300 emails a day). Set BREVO_API_KEY
@@ -22,23 +23,38 @@ export const quoteInbox = () => salesRecipients()[0]?.toLowerCase() ?? QUOTE_EMA
 
 export const supportEmailConfigured = () => Boolean(key() && sender());
 
-const escape = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-
 type Extra = { to?: string[]; replyTo?: string; footer?: string; link?: { href: string; label: string } };
 
-/** Emails one request: the fields as a table (and as plain text), with the caller's phone as a tap-to-call link. */
+/** The icon beside each detail, from its label. */
+const ICON: [RegExp, EmailIcon][] = [
+  [/^(request)$/i, 'wrench'], [/reference/i, 'ref'], [/^items?$/i, 'package'], [/department/i, 'department'], [/needed|when|sent|date/i, 'calendar'],
+  [/notes?|message|problem|details|error/i, 'note'], [/deliver|address|location|region|where/i, 'pin'], [/^name$|contact/i, 'user'],
+  [/hospital|lab|facility/i, 'hospital'], [/phone/i, 'phone'], [/email/i, 'mail'], [/equipment|model|machine/i, 'package'],
+  [/needs a look/i, 'alert'], [/orders?/i, 'cart'], [/texts?/i, 'sms'], [/errors?/i, 'bug'], [/engineers?|service/i, 'wrench'],
+];
+const iconFor = (label: string): EmailIcon => ICON.find(([re]) => re.test(label))?.[1] ?? 'info';
+
+/** Emails one request: the fields as rows with icons (and as plain text), with the caller's phone as a tap-to-call link. */
 export async function emailSupport(subject: string, fields: Record<string, string>, phone?: string, extra: Extra = {}) {
   if (!supportEmailConfigured()) return false;
   const footer = extra.footer ?? 'Sent from the Report a fault form on the Flokefama website.';
-  const button = extra.link
-    ? `<p style="margin:20px 0 0"><a href="${escape(extra.link.href)}" style="display:inline-block;background:#0a5a33;color:#fff;padding:10px 18px;text-decoration:none;font-weight:bold">${escape(extra.link.label)}</a></p>`
-    : '';
-  const rows = Object.entries(fields)
-    .map(([k, v]) => {
-      const value = k === 'Phone' && phone ? `<a href="tel:${escape(phone.replace(/[^\d+]/g, ''))}">${escape(v)}</a>` : escape(v).replace(/\n/g, '<br>');
-      return `<tr><td style="padding:8px 16px 8px 0;color:#5b6b66;vertical-align:top;white-space:nowrap">${escape(k)}</td><td style="padding:8px 0;color:#16232a">${value}</td></tr>`;
-    })
-    .join('');
+  const tel = phone ? phone.replace(/[^\d+]/g, '') : '';
+  const [kind, about] = subject.includes(': ') ? [subject.slice(0, subject.indexOf(': ')), subject.slice(subject.indexOf(': ') + 2)] : [subject, ''];
+  const { html, text } = renderEmail({
+    subject,
+    kicker: extra.replyTo ? 'From the shop on flokefama.com' : 'From flokefama.com',
+    hero: kind.replace(/\s+[A-Z0-9]+-[A-Z0-9-]+$/, ''),
+    title: about || undefined,
+    button: extra.link ?? (tel ? { href: `tel:${tel}`, label: `Call ${fields.Phone ?? phone}` } : undefined),
+    link: extra.replyTo ? { href: `mailto:${extra.replyTo}`, label: 'Reply by email' } : undefined,
+    rows: Object.entries(fields).map(([k, v]) => ({
+      icon: iconFor(k),
+      label: k,
+      value: v,
+      ...(k === 'Phone' && tel ? { html: `<a href="tel:${escape(tel)}" style="color:#0a5a33">${escape(v)}</a>` } : {}),
+    })),
+    footer,
+  });
   const res = await fetch(`${api()}/smtp/email`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'api-key': key()! },
@@ -47,8 +63,8 @@ export async function emailSupport(subject: string, fields: Record<string, strin
       to: (extra.to ?? recipients()).map((email) => ({ email })),
       ...(extra.replyTo ? { replyTo: { email: extra.replyTo } } : {}),
       subject,
-      htmlContent: `<div style="font-family:Arial,sans-serif;font-size:15px"><p style="margin:0 0 12px;font-size:17px;font-weight:bold;color:#0a5a33">${escape(subject)}</p><table style="border-collapse:collapse">${rows}</table>${button}<p style="margin-top:20px;color:#5b6b66;font-size:13px">${escape(footer)}</p></div>`,
-      textContent: `${subject}\n\n${Object.entries(fields).map(([k, v]) => `${k}: ${v}`).join('\n')}${extra.link ? `\n\n${extra.link.label}: ${extra.link.href}` : ''}`,
+      htmlContent: html,
+      textContent: text,
     }),
     signal: AbortSignal.timeout(10_000),
   });

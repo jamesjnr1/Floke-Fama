@@ -4,6 +4,7 @@ import { BarChartIcon } from '@sanity/icons/BarChart';
 import { CalendarIcon } from '@sanity/icons/Calendar';
 import { ClockIcon } from '@sanity/icons/Clock';
 import { ComposeIcon } from '@sanity/icons/Compose';
+import { EyeOpenIcon } from '@sanity/icons/EyeOpen';
 import { HeartIcon } from '@sanity/icons/Heart';
 import { DocumentTextIcon } from '@sanity/icons/DocumentText';
 import { PackageIcon } from '@sanity/icons/Package';
@@ -56,6 +57,8 @@ export const structure: StructureResolver = (S) =>
       // The first two figures are the home page's big numbers
       S.listItem().title('Home page figures').icon(BarChartIcon).child(S.documentTypeList('metric').title('Home page figures')),
       S.divider(),
+      // Changes saved but not live yet: what is waiting to be checked and published (studio/approval.tsx)
+      S.listItem().id('waiting').title('Waiting for approval').icon(EyeOpenIcon).child(S.documentList().id('waiting').title('Waiting for approval (not live yet)').filter('_id in path("drafts.**") && _type in $types').params({ types: ['product', 'category', 'article', 'event', 'metric', 'siteContent', 'csrPage'] }).defaultOrdering([{ field: '_updatedAt', direction: 'desc' }])),
       // The team's guide, inside the Studio
       S.listItem().id('guide').title('How to use the Studio').icon(HelpCircleIcon).child(S.component(GuideView).id('guide').title('How to use the Studio')),
     ]);
