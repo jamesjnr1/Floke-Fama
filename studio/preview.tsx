@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { useClient, useCurrentUser } from 'sanity';
-import { usePaneRouter } from 'sanity/structure';
+import { useClient, useCurrentUser, type ObjectInputProps } from 'sanity';
+import { createPortal } from 'react-dom';
 import { createPreviewSecret } from '@sanity/preview-url-secret/create-secret';
 import { Box, Button, Card, Flex, Spinner, Stack, Text } from '@sanity/ui';
 
@@ -129,25 +129,27 @@ function useFocus(): Focus {
   );
 }
 
-/* ---------- Full screen: the Studio's menus and lists hidden, so the form and the preview fill the screen ---------- */
+/* ---------- One screen: the form on the left, the website on the right (focus mode) ---------- */
 
-const FOCUS = 'flokefama-full';
-function focusStyle() {
-  if (document.getElementById(FOCUS)) return;
+const ENTER = 'Enter focus mode (hide navigation)';
+const EXIT = 'Exit focus mode (show navigation)';
+const FORM_WIDTH = '42vw';
+
+// Always: no "Split pane" button (it opened a second copy of the document, with a second Publish button).
+// In focus mode: the Studio's top bar hidden, the document on the left, the website preview on the right.
+if (typeof document !== 'undefined' && !document.getElementById('flokefama-studio-css')) {
   const st = document.createElement('style');
-  st.id = FOCUS;
-  st.textContent = `html.${FOCUS} [data-testid="studio-navbar"], html.${FOCUS} [data-testid="structure-tool-list-pane"], html.${FOCUS} [data-testid="document-list-pane"] { display: none !important; }`;
+  st.id = 'flokefama-studio-css';
+  st.textContent = `
+    [aria-label="Split pane right"] { display: none !important; }
+    html.flokefama-focus [data-testid="studio-navbar"] { display: none !important; }
+    html.flokefama-focus [data-flokefama-pane] { position: fixed !important; top: 0 !important; left: 0 !important; bottom: 0 !important; height: 100vh !important; width: ${FORM_WIDTH} !important; min-width: 0 !important; max-width: none !important; z-index: 20; }
+  `;
   document.head.appendChild(st);
 }
 
-/* ---------- The Preview tab ---------- */
-
-/**
- * The Preview tab: the real page of the website, with this document's unpublished changes. It goes to the page and
- * the spot you're editing, and reloads a moment after you stop typing. Opened once with a one-time secret (draft mode).
- */
-export function PreviewPane(props: { document: { displayed: Doc } }) {
-  const doc = props.document.displayed;
+/** The website, showing this document's unpublished changes; follows the page and spot being edited. */
+function SitePreview({ doc }: { doc: Doc }) {
   const client = useClient({ apiVersion: '2025-01-01' });
   const user = useCurrentUser();
   const { field, text } = useFocus();
@@ -155,16 +157,11 @@ export function PreviewPane(props: { document: { displayed: Doc } }) {
   const [src, setSrc] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [width, setWidth] = useState<'100%' | '390px'>('100%');
-  const [full, setFull] = useState(false);
-  const router = usePaneRouter();
   const frame = useRef<HTMLIFrameElement>(null);
   const shownPath = useRef<string | null>(null);
-  const ready = Boolean(doc?._type);
 
-  // First (once the document has loaded, so its web address is known): a one-time secret, then the site turns on its
-  // preview and opens the page
+  // First a one-time secret: the site turns on its preview (draft mode) and opens the page
   useEffect(() => {
-    if (!ready || shownPath.current) return;
     let live = true;
     const first = path;
     createPreviewSecret(client, 'flokefama-preview', window.location.href, user?.id)
@@ -180,8 +177,8 @@ export function PreviewPane(props: { document: { displayed: Doc } }) {
     return () => {
       live = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the document has loaded
-  }, [ready]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once
+  }, []);
 
   const open = (p: string) => {
     shownPath.current = p;
@@ -196,16 +193,16 @@ export function PreviewPane(props: { document: { displayed: Doc } }) {
     if (shownPath.current && path !== shownPath.current) open(path);
   }, [path]);
 
-  // A change to the document: reload the page a moment after the last change
+  // A change: reload the page a moment after the last one (once the Studio has saved it)
   const key = JSON.stringify(doc ?? {});
   useEffect(() => {
     if (!shownPath.current) return;
-    const t = setTimeout(() => open(path), 1500);
+    const t = setTimeout(() => open(path), 2000);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on each change of the document
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- on each change
   }, [key]);
 
-  // Show the spot being edited: the page scrolls to that text (src/components/preview-focus.tsx on the site)
+  // The spot being edited: the page scrolls to that text (src/components/preview-focus.tsx on the site)
   const point = () => {
     const say = text || (field && FOOTER.has(field) ? '__bottom__' : '');
     if (say) frame.current?.contentWindow?.postMessage({ type: 'flokefama-preview-focus', text: say }, SITE);
@@ -219,63 +216,25 @@ export function PreviewPane(props: { document: { displayed: Doc } }) {
     return () => window.removeEventListener('message', onReady);
   });
 
-  // Full screen: the form and the preview side by side, filling the whole screen (the Studio's menus hidden)
-  useEffect(() => {
-    const sync = () => {
-      const on = Boolean(document.fullscreenElement) || document.documentElement.classList.contains(FOCUS);
-      setFull(on);
-    };
-    const onChange = () => {
-      if (!document.fullscreenElement) document.documentElement.classList.remove(FOCUS);
-      sync();
-    };
-    document.addEventListener('fullscreenchange', onChange);
-    sync();
-    return () => document.removeEventListener('fullscreenchange', onChange);
-  }, []);
-  const toggleFull = () => {
-    if (full) {
-      document.documentElement.classList.remove(FOCUS);
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      setFull(false);
-      return;
-    }
-    // Only the preview open: open the form beside it
-    if (!router.hasGroupSiblings) {
-      const rest = { ...((router.params ?? {}) as Record<string, string>) };
-      delete rest.view;
-      router.duplicateCurrent({ params: rest });
-    }
-    focusStyle();
-    document.documentElement.classList.add(FOCUS);
-    document.documentElement.requestFullscreen?.().catch(() => {});
-    setFull(true);
-  };
-
-  if (error) {
-    return (
-      <Card padding={4} tone="critical">
-        <Text>The preview couldn’t start: {error}</Text>
-      </Card>
-    );
-  }
-  const pane = (
+  return (
     <Flex direction="column" style={{ height: '100%' }}>
       <Card padding={2} borderBottom>
-        <Flex align="center" gap={2} wrap="wrap">
-          <Box flex={1} style={{ minWidth: 160 }}>
+        <Flex align="center" gap={2}>
+          <Box flex={1} paddingLeft={2}>
             <Text size={1} muted>
-              Preview of {path} · not on the website until you press Publish
+              Website preview · changes go live when you press Publish
             </Text>
           </Box>
           <Button mode={width === '100%' ? 'default' : 'ghost'} text="Computer" fontSize={1} padding={2} onClick={() => setWidth('100%')} />
           <Button mode={width === '390px' ? 'default' : 'ghost'} text="Phone" fontSize={1} padding={2} onClick={() => setWidth('390px')} />
-          <Button mode={full ? 'default' : 'ghost'} tone={full ? 'primary' : 'default'} text={full ? 'Exit full screen' : 'Full screen'} fontSize={1} padding={2} onClick={toggleFull} />
-          <Button mode="ghost" text="New tab" fontSize={1} padding={2} as="a" href={new URL(path, SITE).toString()} target="_blank" rel="noopener noreferrer" />
         </Flex>
       </Card>
       <Card flex={1} tone="transparent" style={{ display: 'flex', justifyContent: 'center', overflow: 'hidden' }}>
-        {src ? (
+        {error ? (
+          <Box padding={4}>
+            <Text>The preview couldn’t start: {error}</Text>
+          </Box>
+        ) : src ? (
           <iframe ref={frame} title="Website preview" src={src} style={{ width, height: '100%', border: 0, background: '#fff' }} />
         ) : (
           <Stack padding={5} space={3}>
@@ -288,5 +247,70 @@ export function PreviewPane(props: { document: { displayed: Doc } }) {
       </Card>
     </Flex>
   );
-  return pane;
 }
+
+/**
+ * Wraps the form of every document shown on the website. The focus mode button (top right of the document) fills
+ * the screen with the form on the left and the website on the right; the same button brings the menus back.
+ */
+export function FormWithPreview(props: ObjectInputProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [focus, setFocus] = useState(false);
+
+  useEffect(() => {
+    const pane = ref.current?.closest('[data-testid="document-pane"]') as HTMLElement | null;
+    if (!pane) return;
+    const check = () => setFocus(Boolean(pane.querySelector(`[aria-label="${EXIT}"]`)));
+    const mo = new MutationObserver(check);
+    mo.observe(pane, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-label'] });
+    check();
+    // The same click also makes the browser full screen (and leaving focus mode leaves it)
+    const onClick = (e: MouseEvent) => {
+      const b = (e.target as Element | null)?.closest('button[aria-label]');
+      if (!b || !pane.contains(b)) return;
+      const label = b.getAttribute('aria-label');
+      if (label === ENTER) document.documentElement.requestFullscreen?.().catch(() => {});
+      if (label === EXIT && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    };
+    document.addEventListener('click', onClick, true);
+    return () => {
+      mo.disconnect();
+      document.removeEventListener('click', onClick, true);
+    };
+  }, []);
+
+  useEffect(() => {
+    const pane = ref.current?.closest('[data-testid="document-pane"]') as HTMLElement | null;
+    if (!focus || !pane) return;
+    pane.setAttribute('data-flokefama-pane', '');
+    document.documentElement.classList.add('flokefama-focus');
+    return () => {
+      pane.removeAttribute('data-flokefama-pane');
+      document.documentElement.classList.remove('flokefama-focus');
+    };
+  }, [focus]);
+
+  const doc = { _type: props.schemaType.name, ...(props.value ?? {}) } as Doc;
+  return (
+    <div ref={ref}>
+      {!focus && (
+        <Box marginBottom={4}>
+          <Text size={1} muted>
+            To see the website beside this form, click the focus mode button ⤢ at the top right.
+          </Text>
+        </Box>
+      )}
+      {props.renderDefault(props)}
+      {focus &&
+        createPortal(
+          <Card borderLeft style={{ position: 'fixed', top: 0, right: 0, bottom: 0, left: FORM_WIDTH, zIndex: 20 }}>
+            <SitePreview doc={doc} />
+          </Card>,
+          document.body,
+        )}
+    </div>
+  );
+}
+
+/** The document types whose form gets the website beside it. */
+export const PREVIEW_TYPES = ['product', 'category', 'article', 'event', 'metric', 'siteContent', 'csrPage'];

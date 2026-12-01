@@ -1,8 +1,10 @@
 import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
-import { visionTool } from '@sanity/vision';
+import { createElement } from 'react';
+import type { ObjectInputProps } from 'sanity';
+import { FormWithPreview, PREVIEW_TYPES } from './preview';
 import { schemaTypes } from './schemas';
-import { defaultDocumentNode, structure } from './structure';
+import { structure } from './structure';
 
 export default defineConfig({
   name: 'flokefama',
@@ -10,6 +12,13 @@ export default defineConfig({
   // The existing project (“project-red-field”); override with SANITY_STUDIO_PROJECT_ID if it changes
   projectId: process.env.SANITY_STUDIO_PROJECT_ID!,
   dataset: process.env.SANITY_STUDIO_DATASET ?? 'production',
-  plugins: [structureTool({ structure, defaultDocumentNode }), visionTool()],
+  // Only the content menu (no query tool), so staff see one simple screen
+  plugins: [structureTool({ structure })],
   schema: { types: schemaTypes },
+  // The form of each document on the website: focus mode shows the website beside it (studio/preview.tsx)
+  form: {
+    components: {
+      input: (props) => (props.path.length === 0 && PREVIEW_TYPES.includes(props.schemaType.name) ? createElement(FormWithPreview, props as ObjectInputProps) : props.renderDefault(props)),
+    },
+  },
 });
