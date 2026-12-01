@@ -20,8 +20,6 @@ try {
 export default defineConfig({
   name: 'flokefama',
   title: 'Flokefama',
-  // '/studio' when built into the website (flokefama.com/studio, scripts/build-studio.mjs); '/' at flokefama.sanity.studio
-  basePath: process.env.SANITY_STUDIO_BASEPATH || '/',
   // The Flokefama mark instead of the plain “F” (Studio top bar and the sanity.io dashboard)
   icon: FlokefamaMark,
   // The existing project (“project-red-field”); override with SANITY_STUDIO_PROJECT_ID if it changes
