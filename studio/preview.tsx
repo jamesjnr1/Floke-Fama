@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { createPortal } from 'react-dom';
 import { useClient, useCurrentUser } from 'sanity';
+import { usePaneRouter } from 'sanity/structure';
 import { createPreviewSecret } from '@sanity/preview-url-secret/create-secret';
 import { Box, Button, Card, Flex, Spinner, Stack, Text } from '@sanity/ui';
 
@@ -129,6 +129,17 @@ function useFocus(): Focus {
   );
 }
 
+/* ---------- Full screen: the Studio's menus and lists hidden, so the form and the preview fill the screen ---------- */
+
+const FOCUS = 'flokefama-full';
+function focusStyle() {
+  if (document.getElementById(FOCUS)) return;
+  const st = document.createElement('style');
+  st.id = FOCUS;
+  st.textContent = `html.${FOCUS} [data-testid="studio-navbar"], html.${FOCUS} [data-testid="structure-tool-list-pane"], html.${FOCUS} [data-testid="document-list-pane"] { display: none !important; }`;
+  document.head.appendChild(st);
+}
+
 /* ---------- The Preview tab ---------- */
 
 /**
@@ -145,6 +156,7 @@ export function PreviewPane(props: { document: { displayed: Doc } }) {
   const [error, setError] = useState<string | null>(null);
   const [width, setWidth] = useState<'100%' | '390px'>('100%');
   const [full, setFull] = useState(false);
+  const router = usePaneRouter();
   const frame = useRef<HTMLIFrameElement>(null);
   const shownPath = useRef<string | null>(null);
   const ready = Boolean(doc?._type);
@@ -207,13 +219,38 @@ export function PreviewPane(props: { document: { displayed: Doc } }) {
     return () => window.removeEventListener('message', onReady);
   });
 
-  // Esc leaves full screen
+  // Full screen: the form and the preview side by side, filling the whole screen (the Studio's menus hidden)
   useEffect(() => {
-    if (!full) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setFull(false);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [full]);
+    const sync = () => {
+      const on = Boolean(document.fullscreenElement) || document.documentElement.classList.contains(FOCUS);
+      setFull(on);
+    };
+    const onChange = () => {
+      if (!document.fullscreenElement) document.documentElement.classList.remove(FOCUS);
+      sync();
+    };
+    document.addEventListener('fullscreenchange', onChange);
+    sync();
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
+  const toggleFull = () => {
+    if (full) {
+      document.documentElement.classList.remove(FOCUS);
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      setFull(false);
+      return;
+    }
+    // Only the preview open: open the form beside it
+    if (!router.hasGroupSiblings) {
+      const rest = { ...((router.params ?? {}) as Record<string, string>) };
+      delete rest.view;
+      router.duplicateCurrent({ params: rest });
+    }
+    focusStyle();
+    document.documentElement.classList.add(FOCUS);
+    document.documentElement.requestFullscreen?.().catch(() => {});
+    setFull(true);
+  };
 
   if (error) {
     return (
@@ -233,7 +270,7 @@ export function PreviewPane(props: { document: { displayed: Doc } }) {
           </Box>
           <Button mode={width === '100%' ? 'default' : 'ghost'} text="Computer" fontSize={1} padding={2} onClick={() => setWidth('100%')} />
           <Button mode={width === '390px' ? 'default' : 'ghost'} text="Phone" fontSize={1} padding={2} onClick={() => setWidth('390px')} />
-          <Button mode={full ? 'default' : 'ghost'} tone={full ? 'primary' : 'default'} text={full ? 'Exit full screen' : 'Full screen'} fontSize={1} padding={2} onClick={() => setFull(!full)} />
+          <Button mode={full ? 'default' : 'ghost'} tone={full ? 'primary' : 'default'} text={full ? 'Exit full screen' : 'Full screen'} fontSize={1} padding={2} onClick={toggleFull} />
           <Button mode="ghost" text="New tab" fontSize={1} padding={2} as="a" href={new URL(path, SITE).toString()} target="_blank" rel="noopener noreferrer" />
         </Flex>
       </Card>
@@ -251,13 +288,5 @@ export function PreviewPane(props: { document: { displayed: Doc } }) {
       </Card>
     </Flex>
   );
-  // Full screen: the preview covers the whole window (Esc or the button to come back)
-  return full
-    ? createPortal(
-        <Card style={{ position: 'fixed', inset: 0, zIndex: 100000 }}>
-          {pane}
-        </Card>,
-        document.body,
-      )
-    : pane;
+  return pane;
 }

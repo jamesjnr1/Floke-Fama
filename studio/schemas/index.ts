@@ -367,7 +367,7 @@ export const siteContent = defineType({
         defineField({ name: 'info', title: 'General email', type: 'string' }),
         defineField({ name: 'sales', title: 'Sales email', type: 'string' }),
         defineField({ name: 'support', title: 'Support email', type: 'string' }),
-        defineField({ name: 'address', type: 'string' }),
+        defineField({ name: 'address', type: 'string', description: 'Used by Google search (not shown on the pages)' }),
         defineField({ name: 'lat', title: 'Head office latitude', type: 'number' }),
         defineField({ name: 'lng', title: 'Head office longitude', type: 'number' }),
         defineField({ name: 'mapEmbed', title: 'Google Maps embed link', type: 'url', description: 'Google Maps → Share → Embed a map → copy the src link' }),
@@ -544,7 +544,8 @@ export const siteContent = defineType({
         defineField({ name: 'whatWeDoTitle', title: '“What we do”: heading', type: 'string' }),
         defineField({ name: 'whatWeDoBody', title: '“What we do”: text', type: 'text', rows: 4 }),
         defineField({ name: 'videoTitle', title: 'Video section: title', type: 'string', description: 'Default: Healthcare Solutions in Action' }),
-        defineField({ name: 'videoLead', title: 'Video section: line under the title', type: 'text', rows: 4 }),
+        // Not shown on the site since the video section was redesigned: hidden
+        defineField({ name: 'videoLead', title: 'Video section: line under the title', type: 'text', rows: 4, hidden: true }),
         defineField({ name: 'purposeTitle', title: 'Mission, vision & aim: heading', type: 'string', description: 'Default: Why we do what we do' }),
         defineField({ name: 'purposeLead', title: 'Mission, vision & aim: line under the heading', type: 'text', rows: 4 }),
         defineField({ name: 'ctaTitle', title: 'Closing green band: heading', type: 'string' }),
@@ -803,11 +804,12 @@ export const siteContent = defineType({
         header('events', 'Events & Activities'),
         header('awards', 'Awards'),
         header('esg', 'CSR'),
-        header('contact', 'Contact'),
+        // No Contact page any more (Support replaced it): hidden
+        { ...header('contact', 'Contact'), hidden: true },
       ],
     }),
   ],
-  preview: { prepare: () => ({ title: 'Site content' }) },
+  preview: { prepare: () => ({ title: 'Website text & settings' }) },
 });
 
 
