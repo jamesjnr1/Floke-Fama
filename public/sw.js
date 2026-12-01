@@ -9,7 +9,7 @@
 const VERSION = 'v5';
 // Signed-in areas are never cached: private data must not survive sign-out on shared hospital machines.
 // (v5 adds the admin console, and the new version clears any admin pages an older one saved.)
-const PRIVATE = ['/portal', '/engineer', '/login', '/admin'];
+const PRIVATE = ['/portal', '/engineer', '/login', '/admin', '/studio'];
 const PAGE_CACHE = `pages-${VERSION}`;
 const ASSET_CACHE = `assets-${VERSION}`;
 const PRECACHE = ['/offline', '/products', '/images/logo.png', '/images/favicon.png'];
