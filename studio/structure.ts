@@ -10,6 +10,8 @@ import { PackageIcon } from '@sanity/icons/Package';
 import { SparklesIcon } from '@sanity/icons/Sparkles';
 import { StarIcon } from '@sanity/icons/Star';
 import { TagIcon } from '@sanity/icons/Tag';
+import { HelpCircleIcon } from '@sanity/icons/HelpCircle';
+import { GuideView } from './guide-view';
 
 /**
  * The Studio's left menu: what staff update most, first. Products, news and events, then the website's text and
@@ -53,4 +55,7 @@ export const structure: StructureResolver = (S) =>
       S.listItem().title('CSR page').icon(HeartIcon).child(S.document().schemaType('csrPage').documentId('csrPage').title('CSR page')),
       // The first two figures are the home page's big numbers
       S.listItem().title('Home page figures').icon(BarChartIcon).child(S.documentTypeList('metric').title('Home page figures')),
+      S.divider(),
+      // The team's guide, inside the Studio
+      S.listItem().id('guide').title('How to use the Studio').icon(HelpCircleIcon).child(S.component(GuideView).id('guide').title('How to use the Studio')),
     ]);
