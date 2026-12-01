@@ -1,4 +1,4 @@
-import { Box, Button, Card, Flex, Stack, Text } from '@sanity/ui';
+import { Button, Card, Flex, Stack } from '@sanity/ui';
 
 /** Where the Studio's own files are: /studio/static on flokefama.com, /static at flokefama.sanity.studio. */
 const base = () => (typeof window !== 'undefined' && window.location.pathname.startsWith('/studio') ? '/studio/static' : '/static');
@@ -10,12 +10,7 @@ export function GuideView() {
   return (
     <Card height="fill" overflow="auto" tone="transparent">
       <Stack space={4} padding={4} style={{ maxWidth: 860, margin: '0 auto' }}>
-        <Flex align="center" gap={3}>
-          <Box flex={1}>
-            <Text size={1} muted>
-              The guide for the website team: how to change something, see it before it goes live, and publish.
-            </Text>
-          </Box>
+        <Flex justify="flex-end">
           <Button as="a" href={`${base()}/guide.pdf`} download="Flokefama - How to update the website.pdf" text="Download PDF" mode="ghost" fontSize={1} padding={2} />
         </Flex>
         {Array.from({ length: PAGES }, (_, i) => (
