@@ -5,6 +5,7 @@ import type { ObjectInputProps } from 'sanity';
 import { FormWithPreview, PREVIEW_TYPES } from './preview';
 import { schemaTypes } from './schemas';
 import { structure } from './structure';
+import { approvalActions } from './approval';
 import { FlokefamaMark } from './logo';
 
 // The white (light) look for everyone, once; each person can still change it later (their picture → Appearance)
@@ -30,6 +31,11 @@ export default defineConfig({
   schema: { types: schemaTypes },
   // No Sanity product news in the corner: staff see only the Flokefama website
   announcements: { enabled: false },
+  // Quality check: only approvers publish; everyone else sends their changes for approval (studio/approval.tsx)
+  document: {
+    actions: approvalActions,
+    newDocumentOptions: (prev) => prev.filter((t) => t.templateId !== 'approvalRequest'),
+  },
   // The form of each document on the website: focus mode shows the website beside it (studio/preview.tsx)
   form: {
     components: {

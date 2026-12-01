@@ -2,6 +2,7 @@ import 'server-only';
 import { signPayload, verifyPayload } from '@/lib/auth/session';
 import { sendHtmlEmail } from '@/lib/support-email';
 import { siteUrl } from '@/lib/utils';
+import { renderEmail } from '@/lib/email-layout';
 
 /**
  * Staff email addresses (ADMIN_EMAILS, SALES_EMAILS, ENGINEER_EMAILS) get their role from the address alone, so an
@@ -28,20 +29,23 @@ export async function readStaffInvite(token: string | null | undefined) {
   return p && p.k === 'staff' && typeof p.email === 'string' && p.exp > Date.now() ? p : null;
 }
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-
 /** Emails the link to the staff address. False when email isn't set up on the site. */
 export async function sendStaffLink(p: Omit<StaffInvite, 'k' | 'exp'>) {
   const url = await staffLink(p);
-  return sendHtmlEmail({
-    to: [p.email],
-    subject: 'Confirm your Flokefama staff account',
-    text: `Hello ${p.name},\n\nSomeone asked to set up a Flokefama staff account for this email address. If that was you, open this link within 30 minutes to choose your password:\n\n${url}\n\nIf it wasn't you, ignore this email: no account has been made.`,
-    html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#16232a;max-width:520px">
-<p>Hello ${esc(p.name)},</p>
-<p>Someone asked to set up a Flokefama staff account for this email address. If that was you, open the link below within 30 minutes to choose your password.</p>
-<p><a href="${esc(url)}" style="display:inline-block;background:#007a4d;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px">Set up my staff account</a></p>
-<p style="color:#56676e">If it wasn’t you, ignore this email: no account has been made.</p>
-</div>`,
+  const subject = 'Confirm your Flokefama staff account';
+  const { html, text } = renderEmail({
+    subject,
+    kicker: 'Staff account',
+    hero: 'Confirm your staff account',
+    title: `Hello ${p.name},`,
+    intro: 'Someone asked to set up a Flokefama staff account for this email address. If that was you, open the link below within 30 minutes to choose your password.',
+    button: { href: url, label: 'Set up my staff account' },
+    rows: [
+      { icon: 'mail', label: 'Email address', value: p.email },
+      { icon: 'clock', label: 'The link works for', value: '30 minutes' },
+      { icon: 'key', label: 'Not you?', value: 'Ignore this email: no account has been made.' },
+    ],
+    footer: 'Sent by flokefama.com because a staff account was requested for this address.',
   });
+  return sendHtmlEmail({ to: [p.email], subject, html, text });
 }

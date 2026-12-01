@@ -1,6 +1,7 @@
 import 'server-only';
 import { ownerEmails } from '@/lib/owner/email';
 import { sendHtmlEmail } from '@/lib/support-email';
+import { renderEmail } from '@/lib/email-layout';
 
 /**
  * An email to the site's manager each time something is published, unpublished or deleted in the Sanity Studio:
@@ -9,7 +10,7 @@ import { sendHtmlEmail } from '@/lib/support-email';
  * (MONITOR_REPORT_TO / OWNER_EMAIL). Never stops the website from refreshing.
  */
 const PROJECT = 'wq2wc7i8';
-const STUDIO = 'https://flokefama.sanity.studio';
+const STUDIO = 'https://flokefama.com/studio';
 const SITE = 'https://flokefama.com';
 
 const KIND: Record<string, string> = {
@@ -25,9 +26,7 @@ const KIND: Record<string, string> = {
 const recipients = () =>
   (process.env.STUDIO_NOTIFY_TO?.trim() ? process.env.STUDIO_NOTIFY_TO.split(',').map((e) => e.trim()).filter(Boolean) : ownerEmails());
 
-const escape = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-
-type Doc = { _id?: string; _type?: string; title?: string; name?: string; slug?: { current?: string }; operation?: string; by?: string };
+type Doc = { _id?: string; _type?: string; title?: string; name?: string; slug?: { current?: string }; operation?: string; by?: string; docId?: string; docType?: string };
 
 function pageOf(d: Doc) {
   const slug = d.slug?.current;
@@ -78,36 +77,41 @@ export async function notifyStudioChange(body: string) {
     return false;
   }
   if (!d._id || !d._type || d._id.startsWith('drafts.')) return false;
-  const kind = KIND[d._type] ?? d._type;
+  // "Send for approval" in the Studio (studio/approval.tsx): someone's draft is waiting to be checked
+  const requestId = d._type === 'approvalRequest' ? d._id : null;
+  if (d._type === 'approvalRequest') {
+    if (d.operation === 'delete' || !d.docId || !d.docType) return false;
+    d = { ...d, _id: d.docId.replace(/^drafts\./, ''), _type: d.docType, title: d.title, approval: true } as Doc & { approval: boolean };
+  }
+  const approval = Boolean((d as { approval?: boolean }).approval);
+  const kind = KIND[d._type!] ?? d._type!;
   const title = d.title || d.name || kind;
-  const did = d.operation === 'delete' ? 'deleted' : d.operation === 'create' ? 'added' : 'updated';
-  const who = (await whoChanged(d._id, d.by)) ?? 'Someone in the Studio';
+  const did = approval ? 'waiting for your approval' : d.operation === 'delete' ? 'deleted' : d.operation === 'create' ? 'added' : 'updated';
+  const who = (await whoChanged(requestId ?? d._id!, d.by)) ?? 'Someone in the Studio';
   const when = new Date().toLocaleString('en-GB', { timeZone: 'Africa/Accra', dateStyle: 'medium', timeStyle: 'short' });
-  const studio = `${STUDIO}/intent/edit/id=${encodeURIComponent(d._id)};type=${encodeURIComponent(d._type)}`;
+  const studio = `${STUDIO}/intent/edit/id=${encodeURIComponent(d._id!)};type=${encodeURIComponent(d._type!)}`;
   const page = `${SITE}${pageOf(d)}`;
-  const subject = `Website ${did}: ${title}`;
-  const rows: [string, string][] = [
-    ...(title === kind ? [] : ([['Section', kind]] as [string, string][])),
-    ['Change', did[0].toUpperCase() + did.slice(1)],
-    ['By', who],
-    ['When', `${when} (Ghana time)`],
-  ];
-  const font = "font-family:Poppins,'Segoe UI',Arial,sans-serif";
-  const html = `<div style="margin:0;padding:24px 12px;background:#f2f5f3;${font}">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;border-collapse:collapse;background:#ffffff">
-<tr><td style="background:#0a5a33;padding:22px 28px"><img src="${SITE}/images/email-logo.png" width="186" height="40" alt="Flokefama" style="display:block;border:0"></td></tr>
-<tr><td style="padding:28px 28px 8px">
-<p style="margin:0 0 4px;font-size:12px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:#ED1C24">Website ${did}</p>
-<p style="margin:0 0 20px;font-size:22px;line-height:1.3;font-weight:bold;color:#16232a">${escape(title)}</p>
-<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:15px">${rows
-    .map(([k, v]) => `<tr><td style="padding:10px 16px 10px 0;border-top:1px solid #e6ece8;color:#6b7a73;width:90px;vertical-align:top">${k}</td><td style="padding:10px 0;border-top:1px solid #e6ece8;color:#16232a">${escape(v)}</td></tr>`)
-    .join('')}</table>
-<p style="margin:24px 0 0">${
-    did === 'deleted' ? '' : `<a href="${page}" style="display:inline-block;background:#0a5a33;color:#ffffff;padding:12px 20px;text-decoration:none;font-weight:bold;font-size:14px;margin:0 8px 8px 0">See it on the website</a>`
-  }<a href="${studio}" style="display:inline-block;border:1px solid #0a5a33;color:#0a5a33;padding:11px 19px;text-decoration:none;font-weight:bold;font-size:14px;margin:0 0 8px">Open in the Studio</a></p>
-</td></tr>
-<tr><td style="padding:16px 28px 22px;color:#8a968f;font-size:12px">Sent by flokefama.com each time something is published in the Sanity Studio.</td></tr>
-</table></div>`;
-  const text = `${subject}\n\n${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${did === 'deleted' ? '' : `Website: ${page}\n`}Studio: ${studio}`;
+  const subject = approval ? `Please check and approve: ${title}` : `Website ${did}: ${title}`;
+  const verb = d.operation === 'delete' ? 'Deleted' : d.operation === 'create' ? 'Added' : 'Updated';
+  const { html, text } = renderEmail({
+    subject,
+    kicker: approval ? 'Waiting for your approval' : `${kind} ${verb.toLowerCase()}`,
+    hero: approval ? 'A change is waiting for you' : `The website was ${did}`,
+    title,
+    intro: approval
+      ? `${who} sent a change for you to check. Nothing is live until you publish it.`
+      : did === 'deleted'
+        ? `${who} deleted this from the website.`
+        : `${who} published this change. It is live on flokefama.com now.`,
+    button: approval ? { href: studio, label: 'Check it and publish' } : did === 'deleted' ? { href: studio, label: 'Open in the Studio' } : { href: page, label: 'See it on the website' },
+    link: approval || did === 'deleted' ? undefined : { href: studio, label: 'Open in the Studio' },
+    rows: [
+      { icon: 'section', label: 'Section', value: kind },
+      { icon: approval ? 'approve' : did === 'deleted' ? 'delete' : did === 'added' ? 'add' : 'edit', label: 'Change', value: approval ? 'Waiting for your approval' : verb },
+      { icon: 'user', label: approval ? 'Sent by' : 'By', value: who },
+      { icon: 'clock', label: 'When', value: `${when} (Ghana time)` },
+    ],
+    footer: approval ? 'Sent by flokefama.com when someone sends a change for approval.' : 'Sent by flokefama.com each time something is published in the Sanity Studio.',
+  });
   return sendHtmlEmail({ to, subject, html, text, senderName: 'Flokefama Studio' });
 }

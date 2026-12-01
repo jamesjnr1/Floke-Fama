@@ -1,6 +1,9 @@
 import { createElement, type ReactNode } from 'react';
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
+/** Photos people may upload: JPG, PNG and WebP only (an SVG can carry scripts). */
+const PHOTO_TYPES = 'image/jpeg,image/png,image/webp';
+
 const order = defineField({ name: 'order', title: 'Sort order', type: 'number', initialValue: 0 });
 
 /** UIcon class, e.g. "fi-rr-microscope". Run `npm run icons` in the web app after adding a new one. */
@@ -42,8 +45,8 @@ export const product = defineType({
     defineField({ name: 'brand', type: 'string', group: 'basics', validation: (r) => r.required() }),
     defineField({ name: 'category', type: 'reference', to: [{ type: 'category' }], group: 'basics', validation: (r) => r.required() }),
     defineField({ name: 'summary', title: 'Short summary', description: 'Two or three lines about the product; Google shows it under the product’s name (300 characters at most)', type: 'text', rows: 3, group: 'basics', validation: (r) => r.required().max(300) }),
-    defineField({ name: 'image', title: 'Main photo', type: 'image', group: 'basics', description: 'Square, white or transparent background, product centred' }),
-    defineField({ name: 'gallery', title: 'More photos', type: 'array', of: [{ type: 'image' }], group: 'basics', options: { layout: 'grid' }, description: 'Other angles; shown as thumbnails under the main photo. Drag to reorder.' }),
+    defineField({ name: 'image', title: 'Main photo', type: 'image', options: { accept: PHOTO_TYPES }, group: 'basics', description: 'Square, white or transparent background, product centred' }),
+    defineField({ name: 'gallery', title: 'More photos', type: 'array', of: [{ type: 'image', options: { accept: PHOTO_TYPES } }], group: 'basics', options: { layout: 'grid' }, description: 'Other angles; shown as thumbnails under the main photo. Drag to reorder.' }),
     defineField({ name: 'featured', title: 'Featured', description: 'Shown first in the shop', type: 'boolean', group: 'shop', initialValue: false }),
     defineField({ name: 'newArrival', title: 'New arrival', type: 'boolean', group: 'shop', initialValue: false, description: 'Show in “New arrivals” on the Shop' }),
     defineField({ name: 'types', title: 'Listed under', type: 'array', of: [{ type: 'string' }], group: 'shop', description: 'Original shop categories from flokefama.com, e.g. “Hematology Analyzers”' }),
@@ -122,9 +125,9 @@ export const milestone = defineType({
     defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
     defineField({ name: 'body', type: 'text', rows: 4 }),
     defineField({ name: 'date', type: 'date' }),
-    defineField({ name: 'image', type: 'image', description: 'Real event photography only' }),
+    defineField({ name: 'image', type: 'image', options: { accept: PHOTO_TYPES }, description: 'Real event photography only' }),
     icon,
-    defineField({ name: 'href', type: 'url' }),
+    defineField({ name: 'href', type: 'url', validation: (r) => r.uri({ allowRelative: true, scheme: ['https', 'mailto', 'tel'] }) }),
     order,
   ],
 });
@@ -138,7 +141,7 @@ const run = defineArrayMember({
     defineField({ name: 'b', title: 'Bold', type: 'boolean' }),
     defineField({ name: 'i', title: 'Italic', type: 'boolean' }),
     defineField({ name: 'hl', title: 'Highlight (Flokefama red)', type: 'boolean', description: 'Shows the words in white on Flokefama red, e.g. a ranking' }),
-    defineField({ name: 'href', title: 'Link', type: 'url', validation: (r) => r.uri({ allowRelative: true, scheme: ['http', 'https', 'mailto', 'tel'] }) }),
+    defineField({ name: 'href', title: 'Link', type: 'url', validation: (r) => r.uri({ allowRelative: true, scheme: ['https', 'mailto', 'tel'] }) }),
   ],
   preview: { select: { title: 't', b: 'b', hl: 'hl', href: 'href' }, prepare: ({ title, b, hl, href }) => ({ title, subtitle: [b && 'bold', hl && 'highlighted', href && 'link'].filter(Boolean).join(' · ') }) },
 });
@@ -165,9 +168,10 @@ export const event = defineType({
       name: 'image',
       title: 'Flyer',
       type: 'image',
+      options: { accept: PHOTO_TYPES },
       fields: [defineField({ name: 'alt', title: 'Describe the flyer', type: 'string', description: 'Read aloud to visitors who use a screen reader' })],
     }),
-    defineField({ name: 'cover', title: 'Cover photo', type: 'image', options: { hotspot: true }, description: 'A photo from the event, shown for it in the events list (landscape works best)' }),
+    defineField({ name: 'cover', title: 'Cover photo', type: 'image', options: { hotspot: true, accept: PHOTO_TYPES }, description: 'A photo from the event, shown for it in the events list (landscape works best)' }),
     defineField({
       name: 'photos',
       title: 'Event photos',
@@ -177,7 +181,7 @@ export const event = defineType({
       of: [
         defineArrayMember({
           type: 'image',
-          options: { hotspot: true },
+          options: { hotspot: true, accept: PHOTO_TYPES },
           fields: [
             defineField({ name: 'caption', type: 'string', description: 'Optional, shown on the event page' }),
             defineField({ name: 'alt', title: 'Describe the photo', type: 'string', description: 'Read aloud to visitors who use a screen reader' }),
@@ -200,7 +204,7 @@ export const article = defineType({
     defineField({ name: 'slug', title: 'Web address', type: 'slug', options: { source: 'title' }, validation: (r) => r.required(), description: 'Click Generate after typing the title' }),
     defineField({ name: 'date', title: 'Date', type: 'date', validation: (r) => r.required() }),
     defineField({ name: 'categories', title: 'Categories', type: 'array', of: [{ type: 'string' }], options: { layout: 'tags' }, description: 'e.g. News, Blog, Press, CSR. Press Enter after each.' }),
-    defineField({ name: 'cover', title: 'Cover photo', type: 'image', options: { hotspot: true }, fields: [defineField({ name: 'alt', title: 'Describe the photo', type: 'string' })] }),
+    defineField({ name: 'cover', title: 'Cover photo', type: 'image', options: { hotspot: true, accept: PHOTO_TYPES }, fields: [defineField({ name: 'alt', title: 'Describe the photo', type: 'string' })] }),
     defineField({ name: 'excerpt', title: 'Short summary', type: 'text', rows: 4, description: 'Two or three lines, shown on the news cards' }),
     defineField({
       name: 'body',
@@ -226,18 +230,18 @@ export const article = defineType({
               { title: 'Highlight (Flokefama red)', value: 'hl', icon: () => createElement('span', { style: { background: '#ED1C24', color: '#fff', padding: '0 3px', fontWeight: 700 } }, 'H'), component: (props: { children?: ReactNode }) => createElement('span', { style: { background: '#ED1C24', color: '#fff', padding: '0 2px' } }, props.children) },
             ],
             annotations: [
-              { name: 'link', type: 'object', title: 'Link', fields: [defineField({ name: 'href', title: 'Web address', type: 'url', validation: (r) => r.uri({ allowRelative: true, scheme: ['http', 'https', 'mailto', 'tel'] }) })] },
+              { name: 'link', type: 'object', title: 'Link', fields: [defineField({ name: 'href', title: 'Web address', type: 'url', validation: (r) => r.uri({ allowRelative: true, scheme: ['https', 'mailto', 'tel'] }) })] },
             ],
           },
         }),
-        defineArrayMember({ type: 'image', name: 'figure', title: 'Photo', options: { hotspot: true }, fields: [defineField({ name: 'alt', title: 'Describe the photo', type: 'string' })] }),
+        defineArrayMember({ type: 'image', name: 'figure', title: 'Photo', options: { hotspot: true, accept: PHOTO_TYPES }, fields: [defineField({ name: 'alt', title: 'Describe the photo', type: 'string' })] }),
         defineArrayMember({
           type: 'object',
           name: 'video',
           title: 'Video',
           fields: [
             defineField({ name: 'file', title: 'Video file (MP4)', type: 'file', options: { accept: 'video/mp4' }, validation: (r) => r.required(), description: 'Keep it under about 20 MB so it plays smoothly on phones' }),
-            defineField({ name: 'poster', title: 'Cover picture', type: 'image', description: 'Shown before the video plays' }),
+            defineField({ name: 'poster', title: 'Cover picture', type: 'image', options: { accept: PHOTO_TYPES }, description: 'Shown before the video plays' }),
             defineField({ name: 'title', title: 'What the video shows', type: 'string', validation: (r) => r.required() }),
             defineField({ name: 'width', title: 'Width (pixels)', type: 'number', initialValue: 1280, description: 'With the height, sets the shape; 1280 × 720 for a wide video' }),
             defineField({ name: 'height', title: 'Height (pixels)', type: 'number', initialValue: 720 }),
@@ -265,14 +269,14 @@ export const article = defineType({
           ],
           preview: { select: { t: 'items.0.runs.0.t', o: 'ordered' }, prepare: ({ t, o }) => ({ title: t, subtitle: o ? 'Numbered list' : 'List' }) },
         }),
-        defineArrayMember({ type: 'image', name: 'figure', title: 'Photo', fields: [defineField({ name: 'alt', title: 'Describe the photo', type: 'string' })] }),
+        defineArrayMember({ type: 'image', options: { accept: PHOTO_TYPES }, name: 'figure', title: 'Photo', fields: [defineField({ name: 'alt', title: 'Describe the photo', type: 'string' })] }),
         defineArrayMember({
           type: 'object',
           name: 'video',
           title: 'Video',
           fields: [
             defineField({ name: 'file', title: 'Video file (MP4)', type: 'file', options: { accept: 'video/mp4' }, validation: (r) => r.required(), description: 'Keep it under about 20 MB so it plays smoothly on phones' }),
-            defineField({ name: 'poster', title: 'Cover picture', type: 'image', description: 'Shown before the video plays' }),
+            defineField({ name: 'poster', title: 'Cover picture', type: 'image', options: { accept: PHOTO_TYPES }, description: 'Shown before the video plays' }),
             defineField({ name: 'title', title: 'What the video shows', type: 'string', validation: (r) => r.required() }),
             defineField({ name: 'width', title: 'Width (pixels)', type: 'number', initialValue: 1280, description: 'With the height, sets the shape; 1280 × 720 for a wide video' }),
             defineField({ name: 'height', title: 'Height (pixels)', type: 'number', initialValue: 720 }),
@@ -304,7 +308,7 @@ const logo = (name: string) =>
     name,
     fields: [
       defineField({ name: 'name', type: 'string', validation: (r) => r.required() }),
-      defineField({ name: 'logo', type: 'image', description: 'Transparent PNG or a logo on white' }),
+      defineField({ name: 'logo', type: 'image', options: { accept: PHOTO_TYPES }, description: 'Transparent PNG or a logo on white' }),
       defineField({ name: 'role', type: 'string', description: 'Optional, e.g. Official distributor' }),
       ...(name === 'client'
         ? [
@@ -319,7 +323,7 @@ const logo = (name: string) =>
 const photo = defineArrayMember({
   type: 'image',
   name: 'photo',
-  options: { hotspot: true },
+  options: { hotspot: true, accept: PHOTO_TYPES },
   fields: [
     defineField({ name: 'alt', title: 'Describe the photo', type: 'string', description: 'Read aloud to visitors who use a screen reader' }),
     defineField({ name: 'caption', type: 'string', description: 'Optional, shown under the photo' }),
@@ -336,7 +340,7 @@ const header = (name: string, title: string) =>
       defineField({ name: 'highlight', type: 'string', description: 'Words shown in italic (emphasised)' }),
       defineField({ name: 'emphasisFirst', title: 'Italic words first', type: 'boolean', description: 'e.g. “Saving Lives since 2008”: the italic words come before the heading' }),
       defineField({ name: 'lead', title: 'Intro line', type: 'text', rows: 4 }),
-      defineField({ name: 'image', title: 'Header photo', type: 'image', options: { hotspot: true }, description: 'Wide photo; shown on the right, fading into the dark background' }),
+      defineField({ name: 'image', title: 'Header photo', type: 'image', options: { hotspot: true, accept: PHOTO_TYPES }, description: 'Wide photo; shown on the right, fading into the dark background' }),
     ],
   });
 
@@ -370,7 +374,7 @@ export const siteContent = defineType({
         defineField({ name: 'address', type: 'string', description: 'Used by Google search (not shown on the pages)' }),
         defineField({ name: 'lat', title: 'Head office latitude', type: 'number' }),
         defineField({ name: 'lng', title: 'Head office longitude', type: 'number' }),
-        defineField({ name: 'mapEmbed', title: 'Google Maps embed link', type: 'url', description: 'Google Maps → Share → Embed a map → copy the src link' }),
+        defineField({ name: 'mapEmbed', title: 'Google Maps embed link', type: 'url', validation: (r) => r.uri({ scheme: ['https'] }), description: 'Google Maps → Share → Embed a map → copy the src link' }),
       ],
     }),
     defineField({
@@ -413,7 +417,7 @@ export const siteContent = defineType({
           type: 'object',
           name: 'heroSlide',
           fields: [
-            defineField({ name: 'image', title: 'Photo', type: 'image', options: { hotspot: true }, description: 'A wide photo (landscape). For a video, the still shown while it loads.' }),
+            defineField({ name: 'image', title: 'Photo', type: 'image', options: { hotspot: true, accept: PHOTO_TYPES }, description: 'A wide photo (landscape). For a video, the still shown while it loads.' }),
             defineField({ name: 'video', title: 'Video (optional)', type: 'file', options: { accept: 'video/mp4' } }),
             defineField({ name: 'caption', type: 'string', description: 'e.g. Installing a CT scanner', validation: (r) => r.required() }),
             defineField({ name: 'label', type: 'string', description: 'Small line above the caption, e.g. Installation · Accra' }),
@@ -448,7 +452,7 @@ export const siteContent = defineType({
                 defineField({ name: 'body', title: 'Text', type: 'text', rows: 4 }),
                 defineField({ name: 'points', title: 'Three points', type: 'array', of: [{ type: 'string' }], validation: (r) => r.max(4) }),
                 defineField({ name: 'href', title: 'Opens', type: 'string', description: 'e.g. /products?category=medical-consumables or /services' }),
-                defineField({ name: 'image', title: 'Photo', type: 'image', options: { hotspot: true } }),
+                defineField({ name: 'image', title: 'Photo', type: 'image', options: { hotspot: true, accept: PHOTO_TYPES } }),
                 defineField({ name: 'alt', title: 'Describe the photo', type: 'string' }),
                 defineField({ name: 'fit', title: 'Photo style', type: 'string', initialValue: 'cover', options: { list: [{ title: 'Photo filling the frame', value: 'cover' }, { title: 'Product on white (whole product shown)', value: 'contain' }], layout: 'radio' } }),
               ],
@@ -462,7 +466,7 @@ export const siteContent = defineType({
       name: 'testimonials',
       type: 'array',
       group: 'home',
-      of: [defineArrayMember({ type: 'object', name: 'testimonial', fields: [defineField({ name: 'quote', type: 'text', rows: 5 }), defineField({ name: 'name', type: 'string' }), defineField({ name: 'role', type: 'string', description: 'e.g. Medical Director, Lifecare Hospital' }), defineField({ name: 'photo', title: 'Photo of the person', type: 'image', options: { hotspot: true }, description: 'Portrait (head and shoulders), with their permission. A placeholder shows until a photo is added.' })], preview: { select: { title: 'name', subtitle: 'role', media: 'photo' } } })],
+      of: [defineArrayMember({ type: 'object', name: 'testimonial', fields: [defineField({ name: 'quote', type: 'text', rows: 5 }), defineField({ name: 'name', type: 'string' }), defineField({ name: 'role', type: 'string', description: 'e.g. Medical Director, Lifecare Hospital' }), defineField({ name: 'photo', title: 'Photo of the person', type: 'image', options: { hotspot: true, accept: PHOTO_TYPES }, description: 'Portrait (head and shoulders), with their permission. A placeholder shows until a photo is added.' })], preview: { select: { title: 'name', subtitle: 'role', media: 'photo' } } })],
     }),
     defineField({
       name: 'purpose',
@@ -501,7 +505,7 @@ export const siteContent = defineType({
             defineField({ name: 'title', type: 'string', validation: (r) => r.required() }),
             defineField({ name: 'year', type: 'string' }),
             defineField({ name: 'body', title: 'Text', type: 'text', rows: 4 }),
-            defineField({ name: 'image', title: 'Photo of the award', type: 'image' }),
+            defineField({ name: 'image', title: 'Photo of the award', type: 'image', options: { accept: PHOTO_TYPES } }),
             defineField({ name: 'alt', title: 'Photo description', type: 'string' }),
           ],
           preview: { select: { title: 'title', subtitle: 'year', media: 'image' } },
@@ -526,7 +530,7 @@ export const siteContent = defineType({
       fields: [
         defineField({ name: 'photos', title: 'More photos', type: 'array', of: [photo], options: { layout: 'grid' }, description: 'Landscape photos look best. Drag to reorder.' }),
         defineField({ name: 'video', title: 'Video (optional)', type: 'file', options: { accept: 'video/mp4' }, description: 'MP4, under 50 MB. Shown above the photos; visitors press play.' }),
-        defineField({ name: 'videoPoster', title: 'Video cover photo', type: 'image', options: { hotspot: true }, description: 'The still shown before the video plays (landscape).' }),
+        defineField({ name: 'videoPoster', title: 'Video cover photo', type: 'image', options: { hotspot: true, accept: PHOTO_TYPES }, description: 'The still shown before the video plays (landscape).' }),
       ],
     }),
     // ── The pages' wording (lib/page-text.ts). Every field starts empty and the website shows its own wording until one is
@@ -689,16 +693,16 @@ export const siteContent = defineType({
             iconField,
             defineField({ name: 'title', type: 'string' }),
             defineField({ name: 'body', title: 'Text', type: 'text', rows: 5 }),
-            defineField({ name: 'image', type: 'image', options: { hotspot: true } }),
+            defineField({ name: 'image', type: 'image', options: { hotspot: true, accept: PHOTO_TYPES } }),
             defineField({ name: 'alt', title: 'Photo description', type: 'string' }),
           ],
           preview: { select: { title: 'title', subtitle: 'label', media: 'image' } },
         }),
       ],
     }),
-    defineField({ name: 'photoWhatWeDo', title: 'Home: “What we do” photo', type: 'image', group: 'photos', options: { hotspot: true }, description: 'Landscape (4:3)' }),
-    defineField({ name: 'photoOffice', title: 'About: head office photo', type: 'image', group: 'photos', options: { hotspot: true }, description: 'Landscape (4:3); also behind the Leadership heading' }),
-    defineField({ name: 'photoCeo', title: 'About: CEO portrait', type: 'image', group: 'photos', options: { hotspot: true }, description: 'Portrait (4:5)' }),
+    defineField({ name: 'photoWhatWeDo', title: 'Home: “What we do” photo', type: 'image', group: 'photos', options: { hotspot: true, accept: PHOTO_TYPES }, description: 'Landscape (4:3)' }),
+    defineField({ name: 'photoOffice', title: 'About: head office photo', type: 'image', group: 'photos', options: { hotspot: true, accept: PHOTO_TYPES }, description: 'Landscape (4:3); also behind the Leadership heading' }),
+    defineField({ name: 'photoCeo', title: 'About: CEO portrait', type: 'image', group: 'photos', options: { hotspot: true, accept: PHOTO_TYPES }, description: 'Portrait (4:5)' }),
     defineField({
       name: 'eventAlbums',
       title: 'Event photo albums',
@@ -846,7 +850,7 @@ export const csrPage = defineType({
       group: 'areas',
       description: '1 Building renovation, 2 Equipment donation, 3 News & other areas. Keep them in this order.',
       validation: (r) => r.max(3),
-      of: [defineArrayMember({ type: 'object', name: 'area', fields: [defineField({ name: 'title', type: 'string', validation: (r) => r.required() }), defineField({ name: 'lead', title: 'Text', type: 'text', rows: 4 }), defineField({ name: 'image', title: 'Photo on its card', type: 'image', options: { hotspot: true } })], preview: { select: { title: 'title', subtitle: 'lead', media: 'image' } } })],
+      of: [defineArrayMember({ type: 'object', name: 'area', fields: [defineField({ name: 'title', type: 'string', validation: (r) => r.required() }), defineField({ name: 'lead', title: 'Text', type: 'text', rows: 4 }), defineField({ name: 'image', title: 'Photo on its card', type: 'image', options: { hotspot: true, accept: PHOTO_TYPES } })], preview: { select: { title: 'title', subtitle: 'lead', media: 'image' } } })],
     }),
     defineField({
       name: 'kpone',
@@ -859,10 +863,10 @@ export const csrPage = defineType({
         defineField({ name: 'text', title: 'Text', type: 'text', rows: 6 }),
         defineField({ name: 'handedOver', title: 'Handed over on', type: 'string', description: 'As shown, e.g. 9 November 2026' }),
         defineField({ name: 'pressOutlet', title: 'Press story: outlet', type: 'string', description: 'e.g. Citi Newsroom' }),
-        defineField({ name: 'pressLink', title: 'Press story: link', type: 'url' }),
+        defineField({ name: 'pressLink', title: 'Press story: link', type: 'url', validation: (r) => r.uri({ scheme: ['https'] }) }),
         csrPhotos(),
         defineField({ name: 'video', title: 'Video (optional)', type: 'file', options: { accept: 'video/mp4' }, description: 'MP4, under 50 MB. Shown above the photos.' }),
-        defineField({ name: 'videoPoster', title: 'Video cover picture', type: 'image', options: { hotspot: true } }),
+        defineField({ name: 'videoPoster', title: 'Video cover picture', type: 'image', options: { hotspot: true, accept: PHOTO_TYPES } }),
       ],
     }),
     defineField({
@@ -919,7 +923,7 @@ export const csrPage = defineType({
       fields: [
         defineField({ name: 'label', title: 'Small label', type: 'string' }),
         defineField({ name: 'title', title: 'Heading', type: 'text', rows: 5 }),
-        defineField({ name: 'cover', title: 'Magazine cover', type: 'image' }),
+        defineField({ name: 'cover', title: 'Magazine cover', type: 'image', options: { accept: PHOTO_TYPES } }),
         defineField({ name: 'points', title: 'The three points', type: 'array', of: [defineArrayMember({ type: 'object', name: 'point', fields: [defineField({ name: 'title', type: 'string', validation: (r) => r.required() }), defineField({ name: 'text', type: 'text', rows: 4, validation: (r) => r.required() })], preview: { select: { title: 'title', subtitle: 'text' } } })] }),
       ],
     }),
@@ -927,4 +931,17 @@ export const csrPage = defineType({
   preview: { prepare: () => ({ title: 'CSR page' }) },
 });
 
-export const schemaTypes = [category, product, event, article, metric, milestone, siteContent, csrPage];
+/** A request to check a draft before it goes live (studio/approval.tsx). Made by "Send for approval"; never shown on the site. */
+const approvalRequest = defineType({
+  name: 'approvalRequest',
+  title: 'Approval request',
+  type: 'document',
+  fields: [
+    defineField({ name: 'docId', type: 'string', readOnly: true }),
+    defineField({ name: 'docType', type: 'string', readOnly: true }),
+    defineField({ name: 'title', type: 'string', readOnly: true }),
+    defineField({ name: 'at', type: 'datetime', readOnly: true }),
+  ],
+});
+
+export const schemaTypes = [approvalRequest, category, product, event, article, metric, milestone, siteContent, csrPage];
