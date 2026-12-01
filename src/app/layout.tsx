@@ -11,6 +11,7 @@ import { introOn, introPlayer } from '@/lib/intro';
 import { SiteProvider } from '@/components/site-provider';
 import { GoogleTags } from '@/components/google-analytics';
 import { Pulse } from '@/components/pulse';
+import { PreviewFocus } from '@/components/preview-focus';
 import { getSite } from '@/lib/site';
 import { socials } from '@/data/socials';
 import type { Contact } from '@/lib/site-content';
@@ -112,6 +113,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           }}
         />
         <ServiceWorkerRegister />
+        {/* Inside the Studio's Preview tab only: scrolls to the text being edited */}
+        <PreviewFocus />
         {/* The site monitor (the site monitor, /monitor): on the live site only, so tests and previews aren't counted */}
         {(process.env.VERCEL_ENV === 'production' || process.env.PULSE_TEST === 'on') && process.env.PULSE !== 'off' && <Pulse />}
         {/* Vercel Web Analytics: only on Vercel, where its script is served */}
