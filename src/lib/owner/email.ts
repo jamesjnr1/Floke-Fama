@@ -54,7 +54,7 @@ export function renderOwnerMail(m: OwnerMail) {
   }
   const ok = m.status?.kind === 'ok';
   const status = m.status
-    ? `<tr><td style="padding:20px 28px 0"><div style="background:${ok ? '#eaf5ef' : '#fdecec'};border-left:4px solid ${ok ? '#0a5a33' : '#ED1C24'};padding:12px 16px"><div style="font:600 15px/1.5 ${font};color:#16232a">${ok ? '&#10003;&nbsp; ' : ''}${esc(m.status.text)}</div>${(m.status.items ?? []).map((x) => `<div style="font:400 14px/1.6 ${font};color:#33444b">${esc(x)}</div>`).join('')}</div></td></tr>`
+    ? `<tr><td style="padding:20px 28px 0"><div style="background:${ok ? '#eaf5ef' : '#fdecec'};padding:12px 16px"><div style="font:600 15px/1.5 ${font};color:#16232a">${ok ? '&#10003;&nbsp; ' : ''}${esc(m.status.text)}</div>${(m.status.items ?? []).map((x) => `<div style="font:400 14px/1.6 ${font};color:#33444b">${esc(x)}</div>`).join('')}</div></td></tr>`
     : '';
   const sections = (m.sections ?? [])
     .map((s) => {
