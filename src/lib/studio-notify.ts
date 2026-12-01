@@ -87,16 +87,27 @@ export async function notifyStudioChange(body: string) {
   const page = `${SITE}${pageOf(d)}`;
   const subject = `Website ${did}: ${title}`;
   const rows: [string, string][] = [
-    ['What', title === kind ? kind : `${kind}: ${title}`],
+    ...(title === kind ? [] : ([['Section', kind]] as [string, string][])),
     ['Change', did[0].toUpperCase() + did.slice(1)],
     ['By', who],
     ['When', `${when} (Ghana time)`],
   ];
-  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#16232a"><p style="margin:0 0 12px;font-size:17px;font-weight:bold;color:#0a5a33">${escape(subject)}</p><table style="border-collapse:collapse">${rows
-    .map(([k, v]) => `<tr><td style="padding:6px 16px 6px 0;color:#5b6b66">${k}</td><td style="padding:6px 0">${escape(v)}</td></tr>`)
-    .join('')}</table><p style="margin:20px 0 0">${
-    did === 'deleted' ? '' : `<a href="${page}" style="display:inline-block;background:#0a5a33;color:#fff;padding:10px 18px;text-decoration:none;font-weight:bold;margin-right:8px">See it on the website</a>`
-  }<a href="${studio}" style="display:inline-block;border:1px solid #0a5a33;color:#0a5a33;padding:9px 17px;text-decoration:none;font-weight:bold">Open in the Studio</a></p><p style="margin-top:20px;color:#5b6b66;font-size:13px">Sent by the Flokefama website each time something is published in the Sanity Studio.</p></div>`;
+  const font = "font-family:Poppins,'Segoe UI',Arial,sans-serif";
+  const html = `<div style="margin:0;padding:24px 12px;background:#f2f5f3;${font}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;border-collapse:collapse;background:#ffffff">
+<tr><td style="background:#0a5a33;padding:22px 28px"><img src="${SITE}/images/email-logo.png" width="186" height="40" alt="Flokefama" style="display:block;border:0"></td></tr>
+<tr><td style="padding:28px 28px 8px">
+<p style="margin:0 0 4px;font-size:12px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:#ED1C24">Website ${did}</p>
+<p style="margin:0 0 20px;font-size:22px;line-height:1.3;font-weight:bold;color:#16232a">${escape(title)}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:15px">${rows
+    .map(([k, v]) => `<tr><td style="padding:10px 16px 10px 0;border-top:1px solid #e6ece8;color:#6b7a73;width:90px;vertical-align:top">${k}</td><td style="padding:10px 0;border-top:1px solid #e6ece8;color:#16232a">${escape(v)}</td></tr>`)
+    .join('')}</table>
+<p style="margin:24px 0 0">${
+    did === 'deleted' ? '' : `<a href="${page}" style="display:inline-block;background:#0a5a33;color:#ffffff;padding:12px 20px;text-decoration:none;font-weight:bold;font-size:14px;margin:0 8px 8px 0">See it on the website</a>`
+  }<a href="${studio}" style="display:inline-block;border:1px solid #0a5a33;color:#0a5a33;padding:11px 19px;text-decoration:none;font-weight:bold;font-size:14px;margin:0 0 8px">Open in the Studio</a></p>
+</td></tr>
+<tr><td style="padding:16px 28px 22px;color:#8a968f;font-size:12px">Sent by flokefama.com each time something is published in the Sanity Studio.</td></tr>
+</table></div>`;
   const text = `${subject}\n\n${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${did === 'deleted' ? '' : `Website: ${page}\n`}Studio: ${studio}`;
   return sendHtmlEmail({ to, subject, html, text, senderName: 'Flokefama Studio' });
 }
