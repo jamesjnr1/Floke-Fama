@@ -6,6 +6,16 @@ import { FormWithPreview, PREVIEW_TYPES } from './preview';
 import { schemaTypes } from './schemas';
 import { structure } from './structure';
 
+// The white (light) look for everyone, once; each person can still change it later (their picture → Appearance)
+try {
+  if (typeof localStorage !== 'undefined' && !localStorage.getItem('flokefama:light-once')) {
+    localStorage.setItem('sanityStudio:ui:colorScheme', 'light');
+    localStorage.setItem('flokefama:light-once', '1');
+  }
+} catch {
+  /* private window: the Studio's own default */
+}
+
 export default defineConfig({
   name: 'flokefama',
   title: 'Flokefama',
