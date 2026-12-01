@@ -1,5 +1,7 @@
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { after } from 'next/server';
+import { notifyStudioChange } from '@/lib/studio-notify';
 
 /**
  * Sanity webhook: when an editor publishes in the Studio, the site refreshes at once
@@ -34,5 +36,7 @@ export async function POST(req: Request) {
   } catch {
     // The body is optional; refreshing everything is enough
   }
+  // An email to the site's manager about the change (lib/studio-notify.ts), after replying to Sanity
+  after(() => notifyStudioChange(body).catch((e) => console.error('Studio change email failed', e)));
   return Response.json({ revalidated: true, type, at: new Date().toISOString() });
 }

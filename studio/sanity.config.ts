@@ -5,6 +5,7 @@ import type { ObjectInputProps } from 'sanity';
 import { FormWithPreview, PREVIEW_TYPES } from './preview';
 import { schemaTypes } from './schemas';
 import { structure } from './structure';
+import { FlokefamaMark } from './logo';
 
 // The white (light) look for everyone, once; each person can still change it later (their picture → Appearance)
 try {
@@ -19,6 +20,8 @@ try {
 export default defineConfig({
   name: 'flokefama',
   title: 'Flokefama',
+  // The Flokefama mark instead of the plain “F” (Studio top bar and the sanity.io dashboard)
+  icon: FlokefamaMark,
   // The existing project (“project-red-field”); override with SANITY_STUDIO_PROJECT_ID if it changes
   projectId: process.env.SANITY_STUDIO_PROJECT_ID!,
   dataset: process.env.SANITY_STUDIO_DATASET ?? 'production',
