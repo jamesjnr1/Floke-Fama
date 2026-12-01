@@ -41,7 +41,7 @@ export const product = defineType({
     defineField({ name: 'slug', title: 'Web address', description: 'Made from the name. Changing it changes the product page link.', type: 'slug', group: 'advanced', options: { source: 'name' }, validation: (r) => r.required() }),
     defineField({ name: 'brand', type: 'string', group: 'basics', validation: (r) => r.required() }),
     defineField({ name: 'category', type: 'reference', to: [{ type: 'category' }], group: 'basics', validation: (r) => r.required() }),
-    defineField({ name: 'summary', title: 'Short summary', description: 'One or two lines, shown on the shop card (180 characters at most)', type: 'text', rows: 3, group: 'basics', validation: (r) => r.required().max(180) }),
+    defineField({ name: 'summary', title: 'Short summary', description: 'Two or three lines about the product; Google shows it under the product’s name (300 characters at most)', type: 'text', rows: 3, group: 'basics', validation: (r) => r.required().max(300) }),
     defineField({ name: 'image', title: 'Main photo', type: 'image', group: 'basics', description: 'Square, white or transparent background, product centred' }),
     defineField({ name: 'gallery', title: 'More photos', type: 'array', of: [{ type: 'image' }], group: 'basics', options: { layout: 'grid' }, description: 'Other angles; shown as thumbnails under the main photo. Drag to reorder.' }),
     defineField({ name: 'featured', title: 'Featured', description: 'Shown first in the shop', type: 'boolean', group: 'shop', initialValue: false }),
