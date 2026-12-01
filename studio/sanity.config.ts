@@ -28,6 +28,8 @@ export default defineConfig({
   // Only the content menu (no query tool), so staff see one simple screen
   plugins: [structureTool({ structure })],
   schema: { types: schemaTypes },
+  // No Sanity product news in the corner: staff see only the Flokefama website
+  announcements: { enabled: false },
   // The form of each document on the website: focus mode shows the website beside it (studio/preview.tsx)
   form: {
     components: {
