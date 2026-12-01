@@ -5,7 +5,7 @@
   "description": "Flokefama: composable Next.js 15 site with Sanity CMS, Algolia search and a B2B procurement portal",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/build-studio.mjs && next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -16,7 +16,8 @@
     "flyers": "node scripts/export-flyers.mjs",
     "images": "node scripts/optimize-images.mjs",
     "appwrite:setup": "node --env-file-if-exists=.env.local scripts/appwrite-setup.mjs",
-    "header-images": "node scripts/header-images.mjs"
+    "header-images": "node scripts/header-images.mjs",
+    "studio:build": "node scripts/build-studio.mjs"
   },
   "engines": {
     "node": ">=20.9"

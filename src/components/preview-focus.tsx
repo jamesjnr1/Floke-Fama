@@ -2,8 +2,8 @@
 
 import { useEffect } from 'react';
 
-/** Messages only from the Sanity Studio (flokefama.sanity.studio, or inside sanity.io's dashboard). */
-const fromStudio = (origin: string) => /^https:\/\/([a-z0-9-]+\.)*sanity\.(studio|io)$/.test(origin);
+/** Messages only from the Sanity Studio (this site's /studio, flokefama.sanity.studio, or inside sanity.io's dashboard). */
+const fromStudio = (origin: string) => origin === window.location.origin || /^https:\/\/([a-z0-9-]+\.)*sanity\.(studio|io)$/.test(origin);
 
 const norm = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
 

@@ -81,6 +81,32 @@ if (process.env.NEXT_PUBLIC_ALLOW_INDEXING !== 'true') {
   securityHeaders.push({ key: 'X-Robots-Tag', value: 'noindex, nofollow' });
 }
 
+/**
+ * The Sanity Studio at /studio (built into public/studio by scripts/build-studio.mjs): its own rules, since it talks to
+ * Sanity's servers directly. Never indexed; only this site may frame it.
+ */
+const studioHeaders = [
+  ...securityHeaders.filter((h) => !/^(Content-Security-Policy|X-Robots-Tag)/.test(h.key)),
+  { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+  {
+    key: 'Content-Security-Policy',
+    value: [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://core.sanity-cdn.com",
+      "style-src 'self' 'unsafe-inline'",
+      'img-src * data: blob:',
+      "font-src 'self' data: https://*.sanity.io",
+      "connect-src 'self' https://*.sanity.io wss://*.sanity.io https://*.api.sanity.io wss://*.api.sanity.io https://cdn.sanity.io https://core.sanity-cdn.com https://sanity-cdn.com https://*.sanity-cdn.com",
+      "media-src 'self' blob: https://cdn.sanity.io",
+      "frame-src 'self' https://flokefama.com https://*.sanity.io",
+      "worker-src 'self' blob:",
+      "frame-ancestors 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+    ].join('; '),
+  },
+];
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -94,10 +120,23 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      { source: '/(.*)', headers: securityHeaders },
+      { source: '/((?!studio(?:/|$)).*)', headers: securityHeaders },
+      { source: '/studio', headers: studioHeaders },
+      { source: '/studio/:path*', headers: studioHeaders },
       // The service worker must never be served stale
       { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' }] },
     ];
+  },
+  // The Studio is a single page: every /studio address opens its index.html (its files are served first)
+  async rewrites() {
+    return {
+      beforeFiles: [],
+      afterFiles: [
+        { source: '/studio', destination: '/studio/index.html' },
+        { source: '/studio/:path*', destination: '/studio/index.html' },
+      ],
+      fallback: [],
+    };
   },
   async redirects() {
     // Preserve SEO equity from the old WordPress URLs
