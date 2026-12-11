@@ -110,13 +110,11 @@ export function dailyMail({ day, week, orders, ordersBefore, requests, hospitals
       href: `${siteUrl}/admin?tab=quotes`,
     };
   });
-  const waveValues = week.map((d) => d.visits);
   return {
       subject: `Flokefama daily statistics, ${day}: ${orders.length ? `${orders.length} quote request${orders.length === 1 ? '' : 's'}` : 'no quote requests'} · ${problems.length ? `${problems.length} thing${problems.length === 1 ? '' : 's'} to look at` : 'all working'}`,
       kicker: day,
       heading: 'Daily Statistics',
       status: problems.length ? { kind: 'alert', text: `${problems.length} thing${problems.length === 1 ? '' : 's'} to look at`, items: problems } : { kind: 'ok', text: 'Everything on the website is working.' },
-      wave: waveValues,
       tiles: [
         { label: 'Visits', value: n(y?.visits ?? 0), change: change(y?.visits ?? 0, before?.visits) },
         { label: 'Pages opened', value: n(y?.views ?? 0), change: change(y?.views ?? 0, before?.views) },
