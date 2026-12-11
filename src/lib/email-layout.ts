@@ -37,8 +37,8 @@ export interface EmailParts {
   rows?: EmailRow[];
   tiles?: EmailTile[];
   sections?: EmailSection[];
-  /** The header's wave: a picture address (the daily email draws it from the week's visits). */
-  wave?: string;
+  /** Figures for the header's wave, one dot each (the daily email: the week's visits); without them a fixed wave. */
+  wave?: number[];
   /** Why this email was sent (small, at the bottom). */
   footer: string;
 }
@@ -49,6 +49,17 @@ const IMG = `${siteUrl}/images/email`;
 const SANS = "'Open Sans',Arial,Helvetica,sans-serif";
 const THIN = "font-family:Raleway,'Helvetica Neue',Arial,sans-serif;font-weight:300;font-variant-numeric:lining-nums;font-feature-settings:'lnum' 1";
 const GREEN = '#0a6a3c';
+
+/**
+ * The green header (logo, small line, title, wave) is one picture made by app/api/email/wave: Gmail's dark mode on
+ * phones recolours text and backgrounds (it turned the white title on green into dark grey on black) but not pictures.
+ */
+function headerUrl(m: EmailParts) {
+  const q = new URLSearchParams({ t: m.hero });
+  if (m.kicker) q.set('k', m.kicker);
+  if (m.wave?.some((v) => v > 0)) q.set('v', m.wave.map((v) => Math.round(v)).join(','));
+  return `${siteUrl}/api/email/wave?${q.toString().replace(/\+/g, '%20')}`;
+}
 const INK = '#333333';
 const NUM = '#4a4a4a';
 const GREY = '#8c8c8c';
@@ -155,12 +166,7 @@ export function renderEmail(m: EmailParts) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f1f0"><tr><td align="center" style="padding:40px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px"><tr><td style="padding:0 16px;line-height:0"><div style="height:6px;background:#06432a"></div></td></tr><tr><td style="padding:0 8px;line-height:0"><div style="height:6px;background:#085534"></div></td></tr></table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:580px;background:#ffffff">
-<tr><td align="center" style="background:${GREEN};background-image:linear-gradient(180deg,#0d7d47 0%,${GREEN} 100%);padding:38px 24px 0">
-<img src="${IMG}/logo-on-green.png" width="120" height="26" alt="Flokefama" style="display:block;border:0;margin:0 auto">
-${m.kicker ? `<div style="font-family:${SANS};font-weight:700;font-size:12px;color:#cdeedb;text-transform:uppercase;margin-top:40px">${esc(m.kicker)}</div>` : ''}
-<div style="${THIN};font-size:34px;line-height:1.3;color:#ffffff;letter-spacing:-0.02em;margin-top:${m.kicker ? 4 : 40}px">${esc(m.hero)}</div>
-</td></tr>
-<tr><td style="padding:0;line-height:0"><img src="${esc(m.wave ?? `${siteUrl}/api/email/wave`)}" width="580" alt="" style="display:block;border:0;width:100%;height:auto"></td></tr>
+<tr><td align="center" style="background:${GREEN};padding:0;line-height:0"><img src="${esc(headerUrl(m))}" width="580" alt="${esc(['Flokefama', m.kicker, m.hero].filter(Boolean).join(' · '))}" style="display:block;border:0;width:100%;height:auto;color:#ffffff;font-family:${SANS};font-size:16px;line-height:1.4"></td></tr>
 ${parts.join('\n')}
 <tr><td style="padding:0 0 56px"></td></tr>
 <tr><td align="center" style="background:#4b4846;padding:30px 24px 28px">

@@ -28,7 +28,7 @@ export interface OwnerMail {
   tiles?: Tile[];
   sections?: Section[];
   /** The header's wave, e.g. drawn from the week's visits. */
-  wave?: string;
+  wave?: number[];
   footer: string;
 }
 
