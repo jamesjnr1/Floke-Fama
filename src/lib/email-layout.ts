@@ -37,8 +37,6 @@ export interface EmailParts {
   rows?: EmailRow[];
   tiles?: EmailTile[];
   sections?: EmailSection[];
-  /** Figures for the header's wave, one dot each (the daily email: the week's visits); without them a fixed wave. */
-  wave?: number[];
   /** Why this email was sent (small, at the bottom). */
   footer: string;
 }
@@ -51,13 +49,12 @@ const THIN = "font-family:Raleway,'Helvetica Neue',Arial,sans-serif;font-weight:
 const GREEN = '#0a6a3c';
 
 /**
- * The green header (logo, small line, title, wave) is one picture made by app/api/email/wave: Gmail's dark mode on
+ * The green header (logo, small line, title: a plain rectangle) is one picture made by app/api/email/wave: Gmail's dark mode on
  * phones recolours text and backgrounds (it turned the white title on green into dark grey on black) but not pictures.
  */
 function headerUrl(m: EmailParts) {
   const q = new URLSearchParams({ t: m.hero });
   if (m.kicker) q.set('k', m.kicker);
-  if (m.wave?.some((v) => v > 0)) q.set('v', m.wave.map((v) => Math.round(v)).join(','));
   return `${siteUrl}/api/email/wave?${q.toString().replace(/\+/g, '%20')}`;
 }
 const INK = '#333333';

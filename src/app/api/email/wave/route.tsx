@@ -2,11 +2,10 @@ import { ImageResponse } from 'next/og';
 import { waveSvg, WAVE_H, WAVE_W } from '@/lib/email-wave';
 
 /**
- * The emails' green header as one picture: the logo, the small line (k), the thin title (t) and the wave under them,
- * e.g. /api/email/wave?k=Thursday%2010%20December&t=Daily%20Statistics&v=57,76,38,43,84,94,67 (v: a week of visits,
- * one dot a day; without it a fixed wave). It is a picture because mail apps can't show SVG, and because Gmail's dark
+ * The emails' green header as one picture, a plain rectangle: the logo, the small line (k) and the thin title (t),
+ * e.g. /api/email/wave?k=Thursday%2010%20December&t=Daily%20Statistics. It is a picture because mail apps can't show SVG, and because Gmail's dark
  * mode on phones recolours text and backgrounds (white title on green came out dark on black) but leaves pictures
- * alone. Without t it is the wave alone (emails sent before the header was one picture). The address holds everything,
+ * alone. Without t it is the old wave alone (?v: a week of visits), for emails sent before. The address holds everything,
  * so the picture never changes and is cached for good.
  */
 const fonts = new Map<string, Promise<ArrayBuffer | null>>();
@@ -50,11 +49,11 @@ export async function GET(req: Request) {
     return cache(new ImageResponse(<img src={svg(0)} width={WAVE_W} height={WAVE_H} alt="" />, { width: WAVE_W, height: WAVE_H }));
   }
 
-  // Twice the email's size (580 wide), so it is sharp on phones
+  // Twice the email's size (580 wide), so it is sharp on phones: a plain green rectangle
   const lines = title.length > 26 ? 2 : 1;
   const titleY = kicker ? 248 : 208;
-  const top = titleY + lines * 88 + 8;
-  const H = top + WAVE_H;
+  const H = titleY + lines * 88 + 76;
+  const box = `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${WAVE_W}" height="${H}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d7d47"/><stop offset="1" stop-color="#0a6a3c"/></linearGradient></defs><rect width="${WAVE_W}" height="${H}" fill="url(#g)"/></svg>`).toString('base64')}`;
   const [thin, bold, logo] = await Promise.all([
     googleFont('Raleway', 300, title),
     kicker ? googleFont('Open Sans', 700, kicker) : null,
@@ -69,7 +68,7 @@ export async function GET(req: Request) {
       (
         <div style={{ width: WAVE_W, height: H, display: 'flex', position: 'relative' }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- drawn into a picture, not a page */}
-          <img src={svg(top)} width={WAVE_W} height={H} alt="" style={{ position: 'absolute', left: 0, top: 0 }} />
+          <img src={box} width={WAVE_W} height={H} alt="" style={{ position: 'absolute', left: 0, top: 0 }} />
           {logo ? (
             // eslint-disable-next-line @next/next/no-img-element -- drawn into a picture, not a page
             <img src={`data:image/png;base64,${Buffer.from(logo).toString('base64')}`} width={240} height={52} alt="" style={{ position: 'absolute', left: (WAVE_W - 240) / 2, top: 76 }} />
