@@ -4,9 +4,11 @@ import { monitorRecipients } from '@/lib/monitor';
 import { emailSupport, supportEmailConfigured } from '@/lib/support-email';
 import { smsStatus as smsGatewayStatus } from '@/lib/sms';
 import { siteUrl } from '@/lib/utils';
-import { ownerName } from '@/lib/owner/auth';
-import { ownerMailOn, sendOwnerMail } from '@/lib/owner/email';
+import { ownerMailOn, sendOwnerMail, type OwnerMail, type Tile } from '@/lib/owner/email';
+import { departmentLabel } from '@/lib/order-needs';
 import { daySummaries } from '@/lib/pulse/server';
+import type { DaySummary } from '@/lib/pulse/types';
+import type { AdminData } from '@/lib/admin/data';
 
 /**
  * The morning report (sent by the 9:00 job): what happened on the site in the last 24 hours, whether anything is
@@ -40,36 +42,10 @@ export async function sendDailyReport(now = Date.now()) {
   const list = (xs: string[]) => (xs.length ? xs.slice(0, 8).join('\n') + (xs.length > 8 ? `\n…and ${xs.length - 8} more` : '') : 'None');
   const day = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Accra' }).format(new Date(now));
   if (owner) {
-    // Yesterday on the site, from the site's own visit records (components/pulse.tsx)
-    const [y] = await daySummaries(2, now).catch(() => []);
-    const top = (m: Record<string, number>, n: number) => Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]): [string, string] => [k, v.toLocaleString('en-GB')]);
-    const mins = (secs: number) => (secs < 60 ? `${Math.round(secs)}s` : `${Math.floor(secs / 60)}m ${String(Math.round(secs % 60)).padStart(2, '0')}s`);
-    const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Africa/Accra' }).format(new Date(now)));
-    await sendOwnerMail({
-      subject: `Flokefama site, ${day}: ${problems.length ? `${problems.length} thing${problems.length === 1 ? '' : 's'} to look at` : 'all working'}`,
-      kicker: day,
-      heading: `${hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'}, ${ownerName()}`,
-      intro: y ? `Yesterday flokefama.com had ${y.visits.toLocaleString('en-GB')} visit${y.visits === 1 ? '' : 's'} and ${y.enquiries.toLocaleString('en-GB')} enquir${y.enquiries === 1 ? 'y' : 'ies'}. Here is the last 24 hours.` : 'Here is the last 24 hours on flokefama.com.',
-      status: problems.length ? { kind: 'alert', text: `${problems.length} thing${problems.length === 1 ? '' : 's'} to look at`, items: problems } : { kind: 'ok', text: 'Everything is working' },
-      tiles: [
-        { icon: 'users', label: 'Visits yesterday', value: (y?.visits ?? 0).toLocaleString('en-GB'), note: `${(y?.visitors ?? 0).toLocaleString('en-GB')} visitors, ${(y?.newVisitors ?? 0).toLocaleString('en-GB')} new` },
-        { icon: 'pages', label: 'Pages opened', value: (y?.views ?? 0).toLocaleString('en-GB'), note: y?.visits ? `${mins(y.secs / y.visits)} per visit` : undefined },
-        { icon: 'enquiry', label: 'Enquiries', value: (y?.enquiries ?? 0).toLocaleString('en-GB'), note: 'Quotes, demos, chat' },
-        { icon: 'cart', label: 'Orders', value: String(orders.length), note: 'Last 24 hours' },
-        { icon: 'hospital', label: 'New hospitals', value: String(hospitals.length), note: engineers.length ? `${engineers.length} new engineer${engineers.length === 1 ? '' : 's'}` : 'Last 24 hours' },
-        { icon: 'wrench', label: 'Service jobs', value: String(opened.length), note: `${resolved.length} resolved, ${waiting.length} waiting` },
-      ],
-      sections: [
-        { title: 'Most opened pages yesterday', rows: y ? Object.entries(y.pages).sort((a, b) => b[1].v - a[1].v).slice(0, 6).map(([path, r]): [string, string] => [r.t ? `${r.t} (${path})` : path, r.v.toLocaleString('en-GB')]) : [], empty: 'No visits recorded yesterday.' },
-        { title: 'Where visitors came from', rows: y ? top(y.sources, 5) : [], empty: 'No visits recorded yesterday.' },
-        { title: 'Orders', lines: orders.slice(0, 8).map((o) => `${o.reference}: ${o.contact?.organisation || o.account} (${o.items.reduce((n, i) => n + i.qty, 0)} items)`), empty: 'No orders in the last 24 hours.' },
-        { title: 'Support page requests', lines: requests.slice(0, 8).map((r) => `${r.type}: ${r.facility || r.name}`), empty: 'No requests in the last 24 hours.' },
-        { title: 'New hospitals', lines: hospitals.slice(0, 8).map((a) => `${a.organisation || a.name}`), empty: 'No new hospitals in the last 24 hours.' },
-        { title: 'Texts (SMS)', lines: [`${texts.length - failed.length} sent${failed.length ? `, ${failed.length} not sent` : ''}${sms?.ok ? ` · ${sms.detail}` : ''}`] },
-        { title: 'Errors', lines: errors.slice(0, 8).map((e) => `${e.area} ${e.path}: ${e.message}${e.count > 1 ? ` (${e.count}×)` : ''}`), empty: 'No errors in the last 24 hours.' },
-      ],
-      footer: 'Your daily report from flokefama.com, sent to you alone at 9:00 each day.',
-    });
+    // The site's own visit records (components/pulse.tsx): the 7 days before today, yesterday last
+    const week = (await daySummaries(8, now).catch(() => [])).slice(0, 7);
+    const ordersBefore = data.orders.filter((o) => now - Date.parse(o.placedAt) >= 864e5 && now - Date.parse(o.placedAt) < 2 * 864e5);
+    await sendOwnerMail(dailyMail({ day, week, orders, ordersBefore, requests, hospitals, problems, textsSent: texts.length - failed.length, textsFailed: failed.length, jobsOpened: opened.length, jobsWaiting: waiting.length }));
     return { sent: true, to: 'manager', problems: problems.length };
   }
   await emailSupport(
@@ -88,4 +64,72 @@ export async function sendDailyReport(now = Date.now()) {
     { to, link: { href: `${siteUrl}/admin?tab=health`, label: 'Open Site health' }, footer: 'The Flokefama website’s morning report: the last 24 hours. Visitor numbers are in Vercel → Analytics.' },
   );
   return { sent: true, problems: problems.length };
+}
+
+type Order = AdminData['orders'][number];
+export interface DailyInput {
+  /** e.g. Thursday 3 December */
+  day: string;
+  /** The 7 days before today, oldest first (yesterday last). */
+  week: DaySummary[];
+  /** Quote requests in the last 24 hours, and in the 24 hours before. */
+  orders: Order[];
+  ordersBefore: Order[];
+  requests: AdminData['supportRequests'];
+  hospitals: AdminData['accounts'];
+  problems: string[];
+  textsSent: number;
+  textsFailed: number;
+  jobsOpened: number;
+  jobsWaiting: number;
+}
+
+/** The 9:00 email to the site's manager (Daily Statistics), from the day's figures. */
+export function dailyMail({ day, week, orders, ordersBefore, requests, hospitals, problems, textsSent, textsFailed, jobsOpened, jobsWaiting }: DailyInput): OwnerMail {
+  const y = week[week.length - 1];
+  const before = week[week.length - 2];
+  const n = (x: number) => x.toLocaleString('en-GB');
+  const change = (now_: number, then: number | undefined): Tile['change'] => {
+    if (then === undefined) return undefined;
+    if (now_ === then) return { dir: 'same', text: 'Same as the day before' };
+    const dir = now_ > then ? 'up' : 'down';
+    return then === 0 ? { dir, text: `${n(Math.abs(now_ - then))} from the day before` } : { dir, text: `${Math.round((Math.abs(now_ - then) / then) * 100)}% from the day before` };
+  };
+  const time = (iso: string) => new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Accra' }).format(new Date(iso));
+  const PAGE: Record<string, string> = { '/': 'Home', '/products': 'Shop', '/support': 'Support', '/checkout': 'Request a quote', '/services': 'Services', '/about': 'About', '/csr': 'CSR', '/events': 'Events', '/awards': 'Awards', '/quote': 'Quote list' };
+  const pageName = (path: string, t?: string) => PAGE[path] ?? (t ? t.split(/\s[|·–-]\s/)[0].trim() : path);
+  const sourceName = (s: string) => (/^direct/i.test(s) ? 'Typed or saved' : s.replace(/^Campaign:\s*/i, ''));
+  const quoteRows = orders.map((o) => {
+    const o2 = o as typeof o & { needs?: { department?: string }; region?: string };
+    const count = o.items.reduce((k, i) => k + i.qty, 0);
+    const first = o.items[0]?.name ?? 'Items';
+    return {
+      label: `${o.contact?.organisation || o.account} · ${first}${o.items.length > 1 ? ` and ${o.items.length - 1} more` : ''}`,
+      sub: [o.reference, departmentLabel(o2.needs?.department), o2.region, time(o.placedAt)].filter(Boolean).join(' · '),
+      value: n(count),
+      href: `${siteUrl}/admin?tab=quotes`,
+    };
+  });
+  const waveValues = week.map((d) => d.visits);
+  return {
+      subject: `Flokefama daily statistics, ${day}: ${orders.length ? `${orders.length} quote request${orders.length === 1 ? '' : 's'}` : 'no quote requests'} · ${problems.length ? `${problems.length} thing${problems.length === 1 ? '' : 's'} to look at` : 'all working'}`,
+      kicker: day,
+      heading: 'Daily Statistics',
+      status: problems.length ? { kind: 'alert', text: `${problems.length} thing${problems.length === 1 ? '' : 's'} to look at`, items: problems } : { kind: 'ok', text: 'Everything on the website is working.' },
+      wave: waveValues.some((v) => v > 0) ? `${siteUrl}/api/email/wave?v=${waveValues.join(',')}` : undefined,
+      tiles: [
+        { label: 'Visits', value: n(y?.visits ?? 0), change: change(y?.visits ?? 0, before?.visits) },
+        { label: 'Pages opened', value: n(y?.views ?? 0), change: change(y?.views ?? 0, before?.views) },
+        { label: 'People', value: n(y?.visitors ?? 0), note: y ? `${n(y.newVisitors)} of them new` : undefined },
+        { label: 'Quote requests', value: n(orders.length), change: change(orders.length, ordersBefore.length) },
+      ],
+      sections: [
+        { title: 'Quote requests', column: 'Items', rows: quoteRows, empty: 'No quote requests in the last 24 hours.' },
+        ...(requests.length ? [{ title: 'Service requests', rows: requests.slice(0, 8).map((r) => ({ label: `${r.facility || r.name} · ${r.type}`, href: `${siteUrl}/admin` })) }] : []),
+        ...(hospitals.length ? [{ title: 'New hospital accounts', rows: hospitals.slice(0, 8).map((h) => ({ label: h.organisation || h.name })) }] : []),
+        { title: 'Most opened pages', column: 'Views', rows: y ? Object.entries(y.pages).sort((a, b) => b[1].v - a[1].v).slice(0, 5).map(([path, r]) => ({ label: pageName(path, r.t), value: n(r.v) })) : [], empty: 'No visits recorded yesterday.' },
+        { title: 'Where visitors came from', column: 'Visits', rows: y ? Object.entries(y.sources).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => ({ label: sourceName(k), value: n(v) })) : [], empty: 'No visits recorded yesterday.' },
+      ],
+      footer: `Sent to you alone at 9:00 each day. It covers the last 24 hours (Ghana time). Texts sent: ${n(textsSent)}${textsFailed ? `, ${textsFailed} not sent` : ''}. Service jobs: ${jobsOpened} opened, ${jobsWaiting} waiting.`,
+    };
 }
