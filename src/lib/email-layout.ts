@@ -52,8 +52,10 @@ const GREEN = '#0a6a3c';
  * The green header (logo, small line, title: a plain rectangle) is one picture made by app/api/email/wave: Gmail's dark mode on
  * phones recolours text and backgrounds (it turned the white title on green into dark grey on black) but not pictures.
  */
-function headerUrl(m: EmailParts) {
+function headerUrl(m: EmailParts, phone = false) {
   const q = new URLSearchParams({ t: m.hero });
+  // A narrower picture for phones, so its text is not shrunk to a few pixels
+  if (phone) q.set('m', '1');
   if (m.kicker) q.set('k', m.kicker);
   return `${siteUrl}/api/email/wave?${q.toString().replace(/\+/g, '%20')}`;
 }
@@ -63,7 +65,7 @@ const GREY = '#8c8c8c';
 const ROW = '#f4f4f4';
 const LINE = '#eeeeee';
 const label = (t: string, extra = '') => `font-family:${SANS};font-weight:700;font-size:11px;color:${GREY};text-transform:uppercase${extra ? `;${extra}` : ''}">${esc(t)}`;
-const pad = (inner: string, top = 30, bottom = 0) => `<tr><td class="pad" style="padding:${top}px 60px ${bottom}px">${inner}</td></tr>`;
+const pad = (inner: string, top = 30, bottom = 0, cls = '') => `<tr><td class="pad${cls ? ` ${cls}` : ''}" style="padding:${top}px 60px ${bottom}px">${inner}</td></tr>`;
 
 const changeLine = (c: NonNullable<EmailTile['change']>) => {
   const colour = c.dir === 'up' ? '#2fb380' : c.dir === 'down' ? '#e8505b' : GREY;
@@ -82,10 +84,10 @@ function tilesHtml(tiles: EmailTile[]) {
       if (!t) return `<td width="50%"></td>`;
       const border = `${right ? '' : `border-right:1px solid ${LINE};`}${last ? '' : `border-bottom:1px solid ${LINE};`}`;
       const under = t.change ? changeLine(t.change) : esc(t.note ?? '');
-      return `<td width="50%" align="center" valign="top" style="padding:${first ? 20 : 50}px 6px ${last ? 20 : 50}px;${border}">
+      return `<td width="50%" align="center" valign="top" class="${first ? 'tile-t' : 'tile-b'}" style="padding:${first ? 20 : 50}px 6px ${last ? 20 : 50}px;${border}">
 <div style="${label(t.label)}</div>
 <div class="big" style="${THIN};font-size:62px;line-height:1.15;color:${NUM};letter-spacing:-0.04em;margin-top:4px">${esc(t.value)}</div>
-${under ? `<div style="font-family:${SANS};font-weight:700;font-size:11px;color:${GREY};text-transform:uppercase;margin-top:6px">${under}</div>` : ''}</td>`;
+${under ? `<div class="note" style="font-family:${SANS};font-weight:700;font-size:11px;line-height:1.5;color:${GREY};text-transform:uppercase;margin-top:6px">${under}</div>` : ''}</td>`;
     };
     rows.push(`<tr>${cell(tiles[i], false)}${cell(tiles[i + 1], true)}</tr>`);
   }
@@ -94,12 +96,12 @@ ${under ? `<div style="font-family:${SANS};font-weight:700;font-size:11px;color:
 
 /** One grey row: the text on the left, the figure in its own cell on the right (when there is one). */
 function greyRow(r: EmailListRow, lastRow: boolean) {
-  const text = `<div style="font-family:${SANS};font-size:13px;line-height:1.45;color:${INK}">${esc(r.label)}</div>${r.sub ? `<div style="font-family:${SANS};font-size:12px;line-height:1.45;color:${GREY};margin-top:2px">${esc(r.sub)}</div>` : ''}`;
+  const text = `<div class="rt" style="font-family:${SANS};font-size:13px;line-height:1.5;color:${INK}">${esc(r.label)}</div>${r.sub ? `<div class="rs" style="font-family:${SANS};font-size:12px;line-height:1.5;color:${GREY};margin-top:3px">${esc(r.sub)}</div>` : ''}`;
   const left = r.href ? `<a href="${esc(r.href)}" style="text-decoration:none;color:${INK}">${text}</a>` : text;
   const hasValue = r.value !== undefined && r.value !== '';
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:${lastRow ? 0 : 10}px"><tr>
-<td style="background:${ROW};border-radius:${hasValue ? '5px 0 0 5px' : '5px'};padding:17px 19px">${left}</td>
-${hasValue ? `<td width="2" style="background:#ffffff"></td><td width="70" align="center" style="background:${ROW};border-radius:0 5px 5px 0;${THIN};font-size:20px;color:${NUM}">${esc(r.value!)}</td>` : ''}
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="${lastRow ? '' : 'gap'}" style="margin-bottom:${lastRow ? 0 : 10}px"><tr>
+<td class="cell" style="background:${ROW};border-radius:${hasValue ? '5px 0 0 5px' : '5px'};padding:17px 19px">${left}</td>
+${hasValue ? `<td width="2" style="background:#ffffff"></td><td width="70" align="center" class="fig" style="background:${ROW};border-radius:0 5px 5px 0;${THIN};font-size:20px;color:${NUM}">${esc(r.value!)}</td>` : ''}
 </tr></table>`;
 }
 
@@ -109,7 +111,7 @@ function sectionHtml(s: EmailSection) {
   const body = lines.length ? lines.map((r, i) => greyRow(r, i === lines.length - 1)).join('') : greyRow({ label: s.empty ?? 'None' }, true);
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
 <td style="padding:0 19px 12px;${label(s.title)}</td>
-${s.column && lines.length ? `<td width="70" align="center" style="padding:0 0 12px;${label(s.column)}</td>` : ''}
+${s.column && lines.length ? `<td width="70" align="center" class="fig" style="padding:0 0 12px;${label(s.column)}</td>` : ''}
 </tr></table>${body}`;
 }
 
@@ -119,7 +121,7 @@ export function renderEmail(m: EmailParts) {
   if (alert) {
     parts.push(
       pad(
-        `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#fdecec;border-radius:5px;padding:17px 19px"><div style="font-family:${SANS};font-weight:700;font-size:14px;color:#c62a33">&#9888;&nbsp; ${esc(alert.text)}</div>${(alert.items ?? []).map((x) => `<div style="font-family:${SANS};font-size:13px;line-height:1.6;color:${INK};margin-top:4px">${esc(x)}</div>`).join('')}</td></tr></table>`,
+        `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="alert" style="background:#fdecec;border-radius:5px;padding:17px 19px"><div style="font-family:${SANS};font-weight:700;font-size:14px;color:#c62a33">&#9888;&nbsp; ${esc(alert.text)}</div>${(alert.items ?? []).map((x) => `<div style="font-family:${SANS};font-size:13px;line-height:1.6;color:${INK};margin-top:4px">${esc(x)}</div>`).join('')}</td></tr></table>`,
         30,
       ),
     );
@@ -151,22 +153,22 @@ export function renderEmail(m: EmailParts) {
   const sections = m.sections ?? [];
   if (sections.length) {
     if (m.tiles?.length) parts.push(`<tr><td style="padding:46px 40px 0;line-height:0"><div style="height:14px;background:radial-gradient(ellipse at top,rgba(0,0,0,.06) 0%,rgba(0,0,0,0) 70%)"></div></td></tr>`);
-    sections.forEach((s, i) => parts.push(pad(sectionHtml(s), i === 0 ? (m.tiles?.length ? 26 : 30) : 30)));
+    sections.forEach((s, i) => parts.push(pad(sectionHtml(s), i === 0 ? (m.tiles?.length ? 26 : 30) : 30, 0, i === 0 ? '' : 'sec')));
   }
 
   const ok = m.notice?.kind === 'ok' ? m.notice.text : null;
   const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Raleway:wght@300&display=swap" rel="stylesheet">
-<style>@media (max-width:600px){ .big{font-size:52px!important} .pad{padding-left:20px!important;padding-right:20px!important} }</style>
+<style>@media (max-width:600px){ .outer{padding:0!important} .big{font-size:54px!important} .pad{padding-left:24px!important;padding-right:24px!important} .sec{padding-top:40px!important} .cell{padding:20px 18px!important} .rt{font-size:14px!important;line-height:1.55!important} .rs{font-size:12.5px!important;line-height:1.6!important} .fig{width:56px!important} .gap{margin-bottom:12px!important} .tile-t{padding:24px 8px 40px!important} .tile-b{padding:40px 8px 24px!important} .note{margin-top:10px!important;line-height:1.6!important} .ft{padding:38px 26px 34px!important} .ft div{line-height:1.85!important} .sheets{display:none!important} .alert{padding:20px 20px!important} .hd-d{display:none!important} .hd-m{display:block!important;max-height:none!important;overflow:visible!important} }</style>
 <title>${esc(m.subject)}</title></head><body style="margin:0;padding:0;background:#f3f1f0">
 <div style="display:none;max-height:0;overflow:hidden">${esc(m.intro ?? m.title ?? m.hero)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f1f0"><tr><td align="center" style="padding:40px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px"><tr><td style="padding:0 16px;line-height:0"><div style="height:6px;background:#06432a"></div></td></tr><tr><td style="padding:0 8px;line-height:0"><div style="height:6px;background:#085534"></div></td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f1f0"><tr><td align="center" class="outer" style="padding:40px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="sheets" style="max-width:580px"><tr><td style="padding:0 16px;line-height:0"><div style="height:6px;background:#06432a"></div></td></tr><tr><td style="padding:0 8px;line-height:0"><div style="height:6px;background:#085534"></div></td></tr></table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:580px;background:#ffffff">
-<tr><td align="center" style="background:${GREEN};padding:0;line-height:0"><img src="${esc(headerUrl(m))}" width="580" alt="${esc(['Flokefama', m.kicker, m.hero].filter(Boolean).join(' · '))}" style="display:block;border:0;width:100%;height:auto;color:#ffffff;font-family:${SANS};font-size:16px;line-height:1.4"></td></tr>
+<tr><td align="center" style="background:${GREEN};padding:0;line-height:0"><img class="hd-d" src="${esc(headerUrl(m))}" width="580" alt="${esc(['Flokefama', m.kicker, m.hero].filter(Boolean).join(' · '))}" style="display:block;border:0;width:100%;height:auto;color:#ffffff;font-family:${SANS};font-size:16px;line-height:1.4"><div class="hd-m" style="display:none;max-height:0;overflow:hidden;mso-hide:all"><img src="${esc(headerUrl(m, true))}" width="580" alt="${esc(['Flokefama', m.kicker, m.hero].filter(Boolean).join(' · '))}" style="display:block;border:0;width:100%;height:auto;color:#ffffff;font-family:${SANS};font-size:16px;line-height:1.4"></div></td></tr>
 ${parts.join('\n')}
 <tr><td style="padding:0 0 56px"></td></tr>
-<tr><td align="center" style="background:#4b4846;padding:30px 24px 28px">
+<tr><td align="center" class="ft" style="background:#4b4846;padding:30px 24px 28px">
 <div style="font-family:${SANS};font-size:13px;line-height:1.6;color:#ffffff">${ok ? `&#10003;&nbsp; ${esc(ok)} ` : ''}<a href="${siteUrl}/admin" style="color:#ef5a5f;font-weight:700;text-decoration:none">Open the admin console</a></div>
 <div style="margin-top:18px"><a href="https://www.linkedin.com/company/flokefama/" style="display:inline-block;margin:0 9px"><img src="${IMG}/linkedin-light.png" width="22" height="22" alt="LinkedIn" style="display:block;border:0"></a><a href="https://www.instagram.com/floke_fama/" style="display:inline-block;margin:0 9px"><img src="${IMG}/instagram-light.png" width="22" height="22" alt="Instagram" style="display:block;border:0"></a><a href="${siteUrl}" style="display:inline-block;margin:0 9px"><img src="${IMG}/web-light.png" width="22" height="22" alt="flokefama.com" style="display:block;border:0"></a></div>
 <div style="font-family:${SANS};font-size:12px;line-height:1.7;color:#e2dedb;margin-top:16px">Flokefama Company Limited · Santa Maria, Accra, Ghana<br>+233 53 339 2863 · <a href="mailto:info@flokefama.com" style="color:#e2dedb;text-decoration:none">info@flokefama.com</a> · <a href="${siteUrl}" style="color:#e2dedb;text-decoration:none">flokefama.com</a></div>
