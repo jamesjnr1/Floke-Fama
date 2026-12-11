@@ -116,7 +116,7 @@ export function dailyMail({ day, week, orders, ordersBefore, requests, hospitals
       kicker: day,
       heading: 'Daily Statistics',
       status: problems.length ? { kind: 'alert', text: `${problems.length} thing${problems.length === 1 ? '' : 's'} to look at`, items: problems } : { kind: 'ok', text: 'Everything on the website is working.' },
-      wave: waveValues.some((v) => v > 0) ? `${siteUrl}/api/email/wave?v=${waveValues.join(',')}` : undefined,
+      wave: waveValues,
       tiles: [
         { label: 'Visits', value: n(y?.visits ?? 0), change: change(y?.visits ?? 0, before?.visits) },
         { label: 'Pages opened', value: n(y?.views ?? 0), change: change(y?.views ?? 0, before?.views) },
