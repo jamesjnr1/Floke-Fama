@@ -49,11 +49,20 @@ export async function GET(req: Request) {
     return cache(new ImageResponse(<img src={svg(0)} width={WAVE_W} height={WAVE_H} alt="" />, { width: WAVE_W, height: WAVE_H }));
   }
 
-  // Twice the email's size (580 wide), so it is sharp on phones: a plain green rectangle
-  const lines = title.length > 26 ? 2 : 1;
-  const titleY = kicker ? 248 : 208;
-  const H = titleY + lines * 88 + 76;
-  const box = `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${WAVE_W}" height="${H}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d7d47"/><stop offset="1" stop-color="#0a6a3c"/></linearGradient></defs><rect width="${WAVE_W}" height="${H}" fill="url(#g)"/></svg>`).toString('base64')}`;
+  // Twice the email's size (580 wide) so it is sharp, a plain green rectangle; m=1: the phones' picture, narrower, so
+  // shown at a phone's width its text stays a comfortable size
+  const phone = q.get('m') === '1';
+  const W = phone ? 760 : WAVE_W;
+  const S = phone
+    ? { top: 64, logo: 220, gap: 54, kick: 26, title: 64, perLine: 19, bottom: 66 }
+    : { top: 76, logo: 240, gap: 80, kick: 24, title: 68, perLine: 28, bottom: 76 };
+  const logoH = Math.round((S.logo * 52) / 240);
+  const kickY = S.top + logoH + S.gap;
+  const titleY = kicker ? kickY + S.kick + 16 : S.top + logoH + S.gap;
+  const lines = Math.min(4, Math.max(1, Math.ceil(title.length / S.perLine)));
+  const lineH = Math.round(S.title * 1.3);
+  const H = titleY + lines * lineH + S.bottom;
+  const box = `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d7d47"/><stop offset="1" stop-color="#0a6a3c"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#g)"/></svg>`).toString('base64')}`;
   const [thin, bold, logo] = await Promise.all([
     googleFont('Raleway', 300, title),
     kicker ? googleFont('Open Sans', 700, kicker) : null,
@@ -66,20 +75,20 @@ export async function GET(req: Request) {
   return cache(
     new ImageResponse(
       (
-        <div style={{ width: WAVE_W, height: H, display: 'flex', position: 'relative' }}>
+        <div style={{ width: W, height: H, display: 'flex', position: 'relative' }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- drawn into a picture, not a page */}
-          <img src={box} width={WAVE_W} height={H} alt="" style={{ position: 'absolute', left: 0, top: 0 }} />
+          <img src={box} width={W} height={H} alt="" style={{ position: 'absolute', left: 0, top: 0 }} />
           {logo ? (
             // eslint-disable-next-line @next/next/no-img-element -- drawn into a picture, not a page
-            <img src={`data:image/png;base64,${Buffer.from(logo).toString('base64')}`} width={240} height={52} alt="" style={{ position: 'absolute', left: (WAVE_W - 240) / 2, top: 76 }} />
+            <img src={`data:image/png;base64,${Buffer.from(logo).toString('base64')}`} width={S.logo} height={logoH} alt="" style={{ position: 'absolute', left: (W - S.logo) / 2, top: S.top }} />
           ) : null}
           {kicker ? (
-            <div style={{ position: 'absolute', left: 0, top: 208, width: WAVE_W, display: 'flex', justifyContent: 'center', fontFamily: 'Open Sans', fontWeight: 700, fontSize: 24, color: '#cdeedb' }}>{kicker}</div>
+            <div style={{ position: 'absolute', left: 0, top: kickY, width: W, display: 'flex', justifyContent: 'center', fontFamily: 'Open Sans', fontWeight: 700, fontSize: S.kick, letterSpacing: 0.5, color: '#cdeedb' }}>{kicker}</div>
           ) : null}
-          <div style={{ position: 'absolute', left: 60, top: titleY, width: WAVE_W - 120, display: 'flex', justifyContent: 'center', textAlign: 'center', fontFamily: 'Raleway', fontWeight: 300, fontSize: 68, lineHeight: 1.3, letterSpacing: -1.4, color: '#ffffff' }}>{title}</div>
+          <div style={{ position: 'absolute', left: 40, top: titleY, width: W - 80, display: 'flex', justifyContent: 'center', textAlign: 'center', fontFamily: 'Raleway', fontWeight: 300, fontSize: S.title, lineHeight: 1.3, letterSpacing: -1.4, color: '#ffffff' }}>{title}</div>
         </div>
       ),
-      { width: WAVE_W, height: H, fonts: font.length ? font : undefined },
+      { width: W, height: H, fonts: font.length ? font : undefined },
     ),
   );
 }
