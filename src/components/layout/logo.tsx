@@ -32,11 +32,14 @@ export function LogoWordmark({ className }: { className?: string }) {
   );
 }
 
-/** Left Brand Node: mark + lettering. White lettering on dark, logo green on light. */
-export function Logo({ className, tone = 'dark' }: { className?: string; tone?: 'dark' | 'light' }) {
+/**
+ * Left Brand Node: mark + lettering. White lettering on dark, logo green on light. markOnPhones={false}: the lettering
+ * alone on phones (the top bar, so it does not repeat the home hero's big logo there).
+ */
+export function Logo({ className, tone = 'dark', markOnPhones = true }: { className?: string; tone?: 'dark' | 'light'; markOnPhones?: boolean }) {
   return (
     <Link href="/" aria-label="Flokefama home" data-intro-target="" className={cn('flex items-center gap-1.5', className)}>
-      <LogoMark />
+      <LogoMark className={markOnPhones ? undefined : 'size-8 shrink-0 max-md:hidden'} />
       <LogoWordmark className={tone === 'dark' ? 'text-white' : 'text-[#00703A]'} />
     </Link>
   );
