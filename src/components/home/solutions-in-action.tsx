@@ -6,6 +6,7 @@ import { Reveal } from '@/components/motion/reveal';
 import { useSite } from '@/components/site-provider';
 import { Icon } from '@/components/ui/icon';
 import { prefersReducedMotion } from '@/lib/a11y';
+import { playVideo } from '@/lib/play-video';
 
 /**
  * Flokefama's films in public/videos, played in this order: the full story, then the highlights, then round
@@ -56,7 +57,7 @@ export function SolutionsInAction({ layout = 'wide', plain = false }: { layout?:
           if (!v.getAttribute('src')) {
             v.autoplay = auto;
             setLoad(true);
-          } else if (auto || v.autoplay) v.play().catch(() => {});
+          } else if (auto || v.autoplay) playVideo(v);
         } else if (!v.paused) v.pause();
       },
       { threshold: 0.5 },
@@ -100,7 +101,7 @@ export function SolutionsInAction({ layout = 'wide', plain = false }: { layout?:
     setWatching(true);
     v.muted = false;
     v.currentTime = 0;
-    v.play().catch(() => {});
+    playVideo(v);
   };
 
   // "Watch our highlight video" on the hero links here: start the film from the beginning, with sound

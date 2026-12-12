@@ -7,6 +7,7 @@ import { equipment } from '@/data/equipment';
 import type { HeroMedia } from '@/lib/site-content';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
+import { playVideo } from '@/lib/play-video';
 
 /** How long each slide shows before the next, in seconds. */
 const SECONDS = 5;
@@ -209,7 +210,7 @@ function MediaSlide({ m, n, total, on, onEnd }: { m: HeroMedia; n: number; total
     if (!v) return;
     if (on && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       v.currentTime = 0;
-      v.play().catch(() => {});
+      playVideo(v);
     } else v.pause();
   }, [on]);
   return (
