@@ -67,10 +67,10 @@ export async function HeroLogos() {
       </h2>
       {/* Computers: one even, still row */}
       <ul className="mx-auto mt-2 hidden max-w-[1440px] flex-nowrap items-center justify-center px-10 py-2 lg:flex">{row}</ul>
-      {/* Phones and tablets: one moving line that runs into a thin upright line, lined up with the heading, and
-          disappears behind it (a clean edge, no fade); it pauses while touched, and with reduced motion it stays still
+      {/* Phones and tablets: one moving line that disappears with a clean edge (no fade, no line shown) lined up with
+          the start of the heading; it pauses while touched, and with reduced motion it stays still
           and can be swiped instead */}
-      <div className="ml-5 mt-3 overflow-hidden border-l-2 border-ink/25 motion-reduce:overflow-x-auto md:ml-10 lg:hidden">
+      <div className="ml-5 mt-3 overflow-hidden motion-reduce:overflow-x-auto md:ml-10 lg:hidden">
         <ul className="flex w-max animate-marquee items-center [animation-duration:38s] active:[animation-play-state:paused] hover:[animation-play-state:paused] motion-reduce:animate-none">
           {lane(0)}
           {lane(1)}
