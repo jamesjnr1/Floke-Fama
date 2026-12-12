@@ -14,8 +14,8 @@ function box(w: number, h: number, area: number, maxW: number, maxH: number) {
 }
 
 /**
- * Our Clients & Partners, under the hero: a white band with the real logos, still (no boxes): one row on computers, an
- * even grid on phones and tablets. Hospitals show only their logo: no name is written on the page (their name is the
+ * Our Clients & Partners, under the hero: a white band with the real logos (no boxes): one still row on computers, one
+ * slowly moving line on phones and tablets. Hospitals show only their logo: no name is written on the page (their name is the
  * alt text).
  */
 export async function HeroLogos() {
@@ -24,38 +24,57 @@ export async function HeroLogos() {
     ...technologyPartners.map((l) => ({ name: l.name, logo: l.logo, w: l.w, h: l.h })),
     ...clients.filter((c) => c.logo).map((c) => ({ name: c.name, logo: c.logo, w: c.w, h: c.h })),
   ];
-  const items = logos.map((l) => {
-    // Two sizes: computers (one row) and phones and tablets (an even grid, three across on a phone)
+  // Computers: one still row, every logo once
+  const row = logos.map((l) => {
     const big = l.logo ? box(l.w, l.h, 7000, 170, 72) : null;
-    const small = l.logo ? box(l.w, l.h, 3400, 104, 52) : null;
     return (
-      <li key={l.name} className="flex h-[76px] basis-1/3 items-center justify-center px-2 sm:basis-1/5 md:h-24 lg:basis-auto lg:shrink lg:px-4 xl:px-6">
-        {l.logo && big && small ? (
+      <li key={l.name} className="flex h-24 shrink items-center justify-center px-4 xl:px-6">
+        {l.logo && big ? (
           <Image
             src={l.logo}
             alt={l.name}
             width={big.width}
             height={big.height}
-            style={{ '--w': `${small.width}px`, '--h': `${small.height}px`, '--lw': `${big.width}px`, '--lh': `${big.height}px` } as React.CSSProperties}
-            className="h-auto max-h-[var(--h)] w-[var(--w)] max-w-full object-contain transition-transform duration-300 hover:scale-105 lg:max-h-[var(--lh)] lg:w-[var(--lw)]"
+            style={{ '--lw': `${big.width}px`, '--lh': `${big.height}px` } as React.CSSProperties}
+            className="h-auto max-h-[var(--lh)] w-[var(--lw)] max-w-full object-contain transition-transform duration-300 hover:scale-105"
           />
         ) : (
-          <span className="whitespace-nowrap text-2xl font-extrabold tracking-[-0.03em] text-ink lg:text-4xl">{l.name}</span>
+          <span className="whitespace-nowrap text-4xl font-extrabold tracking-[-0.03em] text-ink">{l.name}</span>
         )}
       </li>
     );
   });
+  // Phones and tablets: one line that moves slowly to the left. The logos are drawn twice, so the line loops without a
+  // gap; the second copy is hidden from screen readers
+  const lane = (copy: number) =>
+    logos.map((l) => {
+      const small = l.logo ? box(l.w, l.h, 3400, 110, 52) : null;
+      return (
+        <li key={`${copy}-${l.name}`} aria-hidden={copy > 0 || undefined} className={`flex h-[72px] shrink-0 items-center justify-center px-5 md:h-20 md:px-7${copy > 0 ? ' motion-reduce:hidden' : ''}`}>
+          {l.logo && small ? (
+            <Image src={l.logo} alt={copy > 0 ? '' : l.name} width={small.width} height={small.height} className="h-auto w-auto object-contain" style={{ width: small.width, maxHeight: small.height }} />
+          ) : (
+            <span className="whitespace-nowrap text-2xl font-extrabold tracking-[-0.03em] text-ink">{l.name}</span>
+          )}
+        </li>
+      );
+    });
 
   return (
     <div className="shrink-0 border-t border-line bg-white py-5 text-ink md:py-6">
       <h2 className="mx-auto max-w-[1280px] px-5 text-[clamp(1.375rem,1.1rem+0.8vw,1.875rem)] font-bold tracking-[-0.03em] md:px-10">
         Our Clients &amp; Partners
       </h2>
-      {/* Still: every logo once. Computers: one even row. Phones and tablets: an even grid (three or five across), every
-          logo in the same size of cell, the last row centred */}
-      <ul className="mx-auto mt-3 flex max-w-[1440px] flex-wrap items-center justify-center gap-y-2 px-3 py-1 md:px-10 lg:mt-2 lg:flex-nowrap lg:gap-y-0 lg:py-2">
-        {items}
-      </ul>
+      {/* Computers: one even, still row */}
+      <ul className="mx-auto mt-2 hidden max-w-[1440px] flex-nowrap items-center justify-center px-10 py-2 lg:flex">{row}</ul>
+      {/* Phones and tablets: one moving line, faded at both edges; it pauses while touched, and with reduced motion it
+          stays still and can be swiped instead */}
+      <div className="mt-3 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)] motion-reduce:overflow-x-auto lg:hidden">
+        <ul className="flex w-max animate-marquee items-center [animation-duration:38s] active:[animation-play-state:paused] hover:[animation-play-state:paused] motion-reduce:animate-none">
+          {lane(0)}
+          {lane(1)}
+        </ul>
+      </div>
     </div>
   );
 }
