@@ -68,7 +68,7 @@ export async function SimpleHero({ design = heroDesign }: { design?: HeroDesign 
         media={heroMedia}
         mediaOnly={heroMediaOnly}
         intro={
-          <div className="flex w-full flex-col items-center px-5 py-12 text-center md:px-10 lg:py-6">
+          <div className="flex w-full flex-col items-center px-6 py-9 text-center md:px-10 md:py-12 lg:py-6">
             {/* A faint ECG line pulsing across, as on the modern hero; its beat sits in the open space on the left so the
                 buttons don't cover it; it shows with this slide only */}
             {/* The pulse animation sets the line's own opacity, so the wrapper keeps it faint */}
@@ -81,20 +81,20 @@ export async function SimpleHero({ design = heroDesign }: { design?: HeroDesign 
             <h1 className="flex max-w-[1100px] flex-col items-center text-white">
               {/* The company name in heavy, tightly set capitals (Inter Black) */}
               {/* The leaf mark beside the name, as tall as the letters */}
-              <span className="flex items-center gap-[0.14em] whitespace-nowrap font-wordmark text-[clamp(2.75rem,8vw,7.6rem)] font-black uppercase leading-[0.82] tracking-[-0.08em]">
+              <span className="flex items-center gap-[0.14em] whitespace-nowrap font-wordmark text-[2.25rem] font-black md:text-[clamp(2.75rem,8vw,7.6rem)] uppercase leading-[0.82] tracking-[-0.08em]">
                 <LogoMark className="size-[0.86em]" />
                 <span>
                   Floke Fama<span className="sr-only">,</span>
                 </span>
               </span>
-              <span className="mt-6 text-[clamp(1.75rem,1.1rem+1.9vw,3rem)] font-extrabold leading-[1.08] tracking-[-0.035em]">
+              <span className="mt-5 text-[1.5rem] font-extrabold leading-[1.15] tracking-[-0.03em] md:mt-6 md:text-[clamp(1.75rem,1.1rem+1.9vw,3rem)] md:leading-[1.08] md:tracking-[-0.035em]">
                 {hero.title} {hero.highlight.replace(/\.$/, '')}<span className="text-signal">.</span>
               </span>
             </h1>
-            <p className="no-justify mt-6 max-w-[820px] text-[clamp(1.125rem,0.95rem+0.6vw,1.4375rem)] leading-relaxed text-white/90 lg:max-w-[960px]">
+            <p className="no-justify mt-4 max-w-[820px] text-base leading-relaxed text-white/90 md:mt-6 md:text-[clamp(1.125rem,0.95rem+0.6vw,1.4375rem)] lg:max-w-[960px]">
               {hero.lead}
             </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <div className="mt-7 flex flex-wrap justify-center gap-3 md:mt-8">
               <Button asChild size="lg" arrow="up-right" className="bg-white text-[#00703A] hover:bg-white/90">
                 <Link href="/products">Explore Solutions</Link>
               </Button>
@@ -103,7 +103,7 @@ export async function SimpleHero({ design = heroDesign }: { design?: HeroDesign 
               </Button>
             </div>
             {/* The highlight film further down the page, and Flokefama's social accounts */}
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 md:mt-7">
               <a href="#highlight-video" className="group inline-flex items-center gap-2 font-medium text-white/90 transition-colors hover:text-white">
                 <Icon name="fi-rr-play-circle" className="text-xl text-brand-300" />
                 <span className="underline decoration-white/30 underline-offset-4 group-hover:decoration-white">Watch our highlight video</span>
