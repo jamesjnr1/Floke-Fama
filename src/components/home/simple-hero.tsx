@@ -81,13 +81,16 @@ export async function SimpleHero({ design = heroDesign }: { design?: HeroDesign 
             <h1 className="flex max-w-[1100px] flex-col items-center text-white">
               {/* The company name in heavy, tightly set capitals (Inter Black) */}
               {/* The leaf mark beside the name, as tall as the letters */}
-              <span className="flex items-center gap-[0.14em] whitespace-nowrap font-wordmark text-[2.25rem] font-black md:text-[clamp(2.75rem,8vw,7.6rem)] uppercase leading-[0.82] tracking-[-0.08em]">
+              {/* On phones the top bar already shows the logo, so the big name is left out there (still read out for screen readers
+                  and search engines) and the claim leads */}
+              <span className="sr-only md:hidden">Flokefama, </span>
+              <span className="hidden items-center gap-[0.14em] whitespace-nowrap font-wordmark text-[2.25rem] font-black md:flex md:text-[clamp(2.75rem,8vw,7.6rem)] uppercase leading-[0.82] tracking-[-0.08em]">
                 <LogoMark className="size-[0.86em]" />
                 <span>
                   Floke Fama<span className="sr-only">,</span>
                 </span>
               </span>
-              <span className="mt-5 text-[1.5rem] font-extrabold leading-[1.15] tracking-[-0.03em] md:mt-6 md:text-[clamp(1.75rem,1.1rem+1.9vw,3rem)] md:leading-[1.08] md:tracking-[-0.035em]">
+              <span className="text-[1.75rem] font-extrabold leading-[1.15] tracking-[-0.03em] md:mt-6 md:text-[clamp(1.75rem,1.1rem+1.9vw,3rem)] md:leading-[1.08] md:tracking-[-0.035em]">
                 {hero.title} {hero.highlight.replace(/\.$/, '')}<span className="text-signal">.</span>
               </span>
             </h1>
