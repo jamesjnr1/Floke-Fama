@@ -137,7 +137,7 @@ export function Navbar() {
             )}
           />
         )}
-        <Logo tone={dark ? 'dark' : 'light'} />
+        <Logo tone={dark ? 'dark' : 'light'} markOnPhones={false} />
 
         {/* Hover: a soft glass pill glides between items (shared layoutId). No underline. */}
         <nav aria-label="Primary" className="hidden xl:block" onMouseLeave={() => { setHovered(null); setMenu(null); }}>
