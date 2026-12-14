@@ -10,9 +10,11 @@ import { useEffect } from 'react';
  */
 export function SiteErrorView({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    // The page was opened before the site was updated, so its forms point at the old version: load the new version
-    // once instead of showing an error (at most once a minute, so it can't loop if that wasn't the cause)
-    if (/Server Action|older or newer deployment/i.test(error.message)) {
+    // Load the page again once instead of showing an error (at most once a minute, so it can't loop) when:
+    //  - it was opened before the site was updated, so its forms point at the old version;
+    //  - a piece of the page didn't download (ChunkLoadError: a weak or dropped connection, or a page kept open across
+    //    an update). A fresh load fetches it again; only if that fails too is the error shown and reported.
+    if (/Server Action|older or newer deployment|ChunkLoadError|Loading (CSS )?chunk|dynamically imported module/i.test(`${error.name} ${error.message}`)) {
       try {
         if (Date.now() - Number(sessionStorage.getItem('ff-reloaded') ?? 0) > 60_000) {
           sessionStorage.setItem('ff-reloaded', String(Date.now()));
