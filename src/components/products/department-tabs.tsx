@@ -47,7 +47,7 @@ export function DepartmentTabs({ departments, packages, disciplines }: { departm
   const d = departments.find((x) => x.id === active) ?? departments[0];
   return (
     <div className="mt-10">
-      <div role="tablist" aria-label="Departments" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:px-0">
+      <div role="tablist" aria-label="Departments" className="flex flex-wrap gap-2">
         {departments.map((x) => (
           <button
             key={x.id}

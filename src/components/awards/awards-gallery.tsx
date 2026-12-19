@@ -43,7 +43,7 @@ export async function AwardsGallery() {
           <p className="no-justify max-w-md text-lg leading-relaxed text-ink-3">We are proud to share some of the awards that recognise our team and the work we do.</p>
         </Reveal>
 
-        <ol className="swipe-row mt-10 gap-4 md:mt-14 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        <ol className="card-stack mt-10 gap-4 md:mt-14 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {awards.map((a, i) => {
             const t = accents[tones[i % tones.length]];
             return (
@@ -78,7 +78,7 @@ export async function AwardsGallery() {
           </li>
         </ol>
 
-        {/* On phones the cards swipe, so the closing words sit under them */}
+        {/* On phones the cards stack, so the closing words sit under them */}
         <Closing className="mt-10 md:hidden" />
       </div>
     </section>

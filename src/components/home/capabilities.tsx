@@ -39,7 +39,7 @@ export async function Capabilities({ background = 'bg-[linear-gradient(160deg,#1
           <p className="no-justify max-w-md text-lg leading-relaxed text-white/80">{solutions.lead}</p>
         </Reveal>
 
-        <ol className="swipe-row mt-10 gap-4 md:mt-14 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+        <ol className="card-stack mt-10 gap-4 md:mt-14 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
           {solutions.items.map((p, i) => {
             const a = accents[order[i % order.length]];
             const product = p.fit === 'contain';
