@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 /**
  * The 'strips' hero picture: the equipment categories the CEO's review asks to feature as a row of photo strips.
  * One strip is open with its name; the rest show their name upright. Hover or focus opens a strip, and the open
- * strip moves on by itself every few seconds (paused on hover or focus). On phones: a row of cards to swipe.
+ * strip moves on by itself every few seconds (paused on hover or focus). On phones: a two-column grid of cards.
  */
 export function EquipmentStrips() {
   const [i, setI] = useState(1);
@@ -56,16 +56,16 @@ export function EquipmentStrips() {
         })}
       </ul>
 
-      {/* Phones: cards to swipe */}
-      <ul className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:hidden">
+      {/* Phones: a two-column grid of cards (no sideways swiping) */}
+      <ul className="grid grid-cols-2 gap-3 md:hidden">
         {equipment.map((e, k) => (
-          <li key={e.slug} className="w-[78%] shrink-0 snap-start">
-            <Link href="/products" className="relative block h-72 overflow-hidden rounded-[4px]">
-              <Image src={e.image} alt="" fill priority={k === 0} sizes="80vw" className="object-cover" />
+          <li key={e.slug}>
+            <Link href="/products" className="relative block h-48 overflow-hidden rounded-[4px]">
+              <Image src={e.image} alt="" fill priority={k === 0} sizes="50vw" className="object-cover" />
               <span aria-hidden className="absolute inset-x-0 bottom-0 h-3/5 bg-[linear-gradient(transparent,rgb(10_16_20/0.85))]" />
-              <span className="absolute bottom-5 left-5 right-5 text-white">
-                <span className="block text-sm font-medium text-white/75">{e.group}</span>
-                <span className="mt-0.5 block text-xl font-semibold">{e.title}</span>
+              <span className="absolute bottom-3 left-3 right-3 text-white">
+                <span className="block text-xs font-medium text-white/75">{e.group}</span>
+                <span className="mt-0.5 block text-base font-semibold leading-tight">{e.title}</span>
               </span>
             </Link>
           </li>
