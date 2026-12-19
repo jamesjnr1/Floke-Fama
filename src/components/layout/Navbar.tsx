@@ -25,7 +25,7 @@ const anchors: NavItem[] = [
     label: 'Company',
     children: [
       { href: '/about', label: 'About Us', hint: 'Our story, mission and values', image: '/images/head-office.webp' },
-      { href: '/awards', label: 'Awards', hint: 'No.1 in Healthcare, Ghana Club 100', image: '/images/awards/ghana-club-100-healthcare.webp' },
+      { href: '/awards', label: 'Awards', hint: 'No. 1 in Healthcare, Ghana Club 100', image: '/images/awards/ghana-club-100-healthcare.webp' },
     ],
   },
   { href: '/services', label: 'Products & Services' },

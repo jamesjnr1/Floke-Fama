@@ -182,19 +182,17 @@ export function NavDropdown({ id, items, isOn, variant = menuStyle }: { id: stri
 
   // classic: the earlier dark list
   return (
-    <motion.div id={id} {...motionProps} className="absolute left-1/2 top-full w-64 -translate-x-1/2 pt-3">
-      <ul className={cn('rounded-[4px] border border-white/10 bg-midnight p-2 backdrop-blur-xl', shadow)}>
+    <motion.div id={id} {...motionProps} className="absolute left-1/2 top-full w-80 -translate-x-1/2 pt-3">
+      <ul className={cn('rounded-[4px] bg-[linear-gradient(160deg,#0d4a33_0%,#0a3a28_100%)] px-2 py-3', shadow)}>
         {items.map((c) => (
           <li key={c.href}>
             <Link
               href={c.href}
               aria-current={isOn(c.href) ? 'page' : undefined}
-              className={cn('group flex items-center justify-between gap-3 rounded-[4px] px-4 py-3 transition hover:bg-white/[0.06] focus-visible:bg-white/[0.06] focus-visible:outline-none')}
+              className="group block rounded-[4px] px-4 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/70"
             >
-              <span>
-                <span className={cn('block text-sm text-white', isOn(c.href) ? 'font-bold' : 'font-medium')}>{c.label}</span>
-                <span className="block text-xs text-white/75">{c.hint}</span>
-              </span>
+              <span className={cn('block text-sm transition-colors group-hover:text-white', isOn(c.href) ? 'font-bold text-white' : 'font-medium text-white/85')}>{c.label}</span>
+              <span className="mt-0.5 block text-xs text-white/70 transition-colors group-hover:text-white/90">{c.hint}</span>
             </Link>
           </li>
         ))}
