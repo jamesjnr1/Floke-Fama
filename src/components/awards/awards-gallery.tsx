@@ -3,6 +3,7 @@ import { accents } from '@/components/home/capabilities';
 import { Reveal } from '@/components/motion/reveal';
 import { getSite } from '@/lib/site';
 import { cn } from '@/lib/utils';
+import { Slideshow } from '@/components/ui/slideshow';
 
 /** The pillars' accents, in turn, so the award cards read as a set like the pillars. */
 const tones = ['green', 'teal', 'blue', 'slate', 'red', 'amber'] as const;
@@ -43,7 +44,7 @@ export async function AwardsGallery() {
           <p className="no-justify max-w-md text-lg leading-relaxed text-ink-3">We are proud to share some of the awards that recognise our team and the work we do.</p>
         </Reveal>
 
-        <ol className="card-stack mt-10 gap-4 md:mt-14 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        <Slideshow as="ol" label="Awards" className="mt-10 gap-4 md:mt-14 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {awards.map((a, i) => {
             const t = accents[tones[i % tones.length]];
             return (
@@ -76,9 +77,9 @@ export async function AwardsGallery() {
               <Closing className={awards.length % 3 === 0 ? 'lg:mt-4 lg:max-w-3xl' : 'lg:max-w-none lg:px-6'} />
             </Reveal>
           </li>
-        </ol>
+        </Slideshow>
 
-        {/* On phones the cards stack, so the closing words sit under them */}
+        {/* On phones the cards are a slideshow, so the closing words sit under it */}
         <Closing className="mt-10 md:hidden" />
       </div>
     </section>

@@ -15,6 +15,7 @@ import { withSiteStories } from '@/data/site-stories';
 /** Every news article: the Studio's, with the site's own stories (Kpone Hospital) first. */
 const getArticles = async () => withSiteStories(await getStudioArticles());
 import { siteUrl, jsonLdHtml } from '@/lib/utils';
+import { Slideshow } from '@/components/ui/slideshow';
 
 // New posts published in Sanity get a page on first visit; existing ones are built ahead of time.
 export const revalidate = 600;
@@ -168,7 +169,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             <h2 className="text-2xl font-bold tracking-[-0.02em] text-ink md:text-3xl">More from the Media Centre</h2>
             <Link href="/events#news" className="hidden shrink-0 items-center gap-1 text-sm font-medium text-brand-700 sm:inline-flex">All news</Link>
           </div>
-          <ul className="card-stack mt-8 gap-4 md:grid-cols-3">
+          <Slideshow label="More news" className="mt-8 gap-4 md:grid-cols-3">
             {related.map((r) => (
               <li key={r.slug}>
                 <Link href={`/news/${r.slug}`} className="group flex h-full flex-col overflow-hidden border border-line bg-paper transition duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgb(11_21_16/0.35)]">
@@ -184,7 +185,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                 </Link>
               </li>
             ))}
-          </ul>
+          </Slideshow>
         </div>
       </section>
     </>

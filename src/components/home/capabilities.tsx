@@ -4,6 +4,7 @@ import { Check, ImageIcon } from 'lucide-react';
 import { Reveal } from '@/components/motion/reveal';
 import { getSite } from '@/lib/site';
 import { cn } from '@/lib/utils';
+import { Slideshow } from '@/components/ui/slideshow';
 
 /** Each pillar has its own accent (number, ticks and link), so the six read as a set but stay distinct. */
 export const accents = {
@@ -39,7 +40,7 @@ export async function Capabilities({ background = 'bg-[linear-gradient(160deg,#1
           <p className="no-justify max-w-md text-lg leading-relaxed text-white/80">{solutions.lead}</p>
         </Reveal>
 
-        <ol className="card-stack mt-10 gap-4 md:mt-14 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+        <Slideshow as="ol" label="What we do" tone="dark" className="mt-10 gap-4 md:mt-14 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
           {solutions.items.map((p, i) => {
             const a = accents[order[i % order.length]];
             const product = p.fit === 'contain';
@@ -90,7 +91,7 @@ export async function Capabilities({ background = 'bg-[linear-gradient(160deg,#1
               </li>
             );
           })}
-        </ol>
+        </Slideshow>
       </div>
     </section>
   );
