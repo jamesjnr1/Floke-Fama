@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ProductVisual } from '@/components/products/product-visual';
 import { AddToQuote } from '@/components/sales/add-to-quote';
 import type { Category, Product } from '@/lib/types';
+import { Slideshow } from '@/components/ui/slideshow';
 
 /** “New arrivals”, as on the current flokefama.com homepage: four large cards at the top of the Shop. */
 export function NewArrivals({ products, categories }: { products: Product[]; categories: Category[] }) {
@@ -15,7 +16,7 @@ export function NewArrivals({ products, categories }: { products: Product[]; cat
           <p className="mt-2 text-ink-3">The latest equipment in the Flokefama catalogue.</p>
         </div>
       </div>
-      <ul className="card-stack mt-8 gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <Slideshow label="New arrivals" className="mt-8 gap-4 md:grid-cols-2 lg:grid-cols-4">
         {items.map((p) => {
           const category = categories.find((c) => c.slug === p.category);
           return (
@@ -42,7 +43,7 @@ export function NewArrivals({ products, categories }: { products: Product[]; cat
             </li>
           );
         })}
-      </ul>
+      </Slideshow>
     </section>
   );
 }

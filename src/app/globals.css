@@ -141,9 +141,17 @@
   .section-y {
     @apply py-16 md:py-32;
   }
-  /* Card lists: one column on phones (stacked, no sideways swiping); md+ uses the element's own grid columns. */
-  .card-stack {
-    @apply grid grid-cols-1;
+  /* Card lists (see the Slideshow component): on phones a slideshow, one card at a time with the next peeking in;
+     md+ uses the element's own grid columns. Positioned so each card's offsetLeft is measured from the row. */
+  .slideshow {
+    @apply relative -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto overscroll-x-contain px-5 md:mx-0 md:grid md:scroll-px-0 md:overflow-visible md:px-0;
+    scrollbar-width: none;
+  }
+  .slideshow::-webkit-scrollbar {
+    display: none;
+  }
+  .slideshow > * {
+    @apply w-[86%] shrink-0 snap-start md:w-auto;
   }
   /* Surgical-green pulsating status dot */
   .status-dot {
