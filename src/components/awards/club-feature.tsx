@@ -14,12 +14,12 @@ export function ClubFeature() {
           <div className="grid overflow-hidden lg:grid-cols-[1.25fr_1fr]">
             <div className="relative aspect-[3/2] lg:aspect-auto lg:min-h-[480px]">
               <Image
-                src="/images/news/ghana-club-100-2026-stage-1.webp"
+                src="/images/news/ghana-club-100-2026-stage-2.webp"
                 alt="Flokefama’s CEO receiving the Ghana Club 100 2026 award on stage"
                 fill
                 priority
                 sizes="(min-width: 1024px) 640px, 100vw"
-                className="object-cover object-right"
+                className="object-cover object-[60%_50%]"
               />
             </div>
 
