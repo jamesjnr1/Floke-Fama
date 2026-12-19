@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { AwardsGallery } from '@/components/awards/awards-gallery';
+import { ClubFeature } from '@/components/awards/club-feature';
 import { SitePageHero } from '@/components/layout/site-page-hero';
 
 export const metadata: Metadata = {
@@ -12,6 +13,7 @@ export default function AwardsPage() {
   return (
     <>
       <SitePageHero page="awards" />
+      <ClubFeature />
       <AwardsGallery />
     </>
   );
