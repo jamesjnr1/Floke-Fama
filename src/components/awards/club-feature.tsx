@@ -3,7 +3,7 @@ import { CountUp } from '@/components/motion/count-up';
 import { Reveal } from '@/components/motion/reveal';
 
 /**
- * The Ghana Club 100 2026 result, first on the Awards page: the team photo beside a company-green panel with the
+ * The Ghana Club 100 2026 result, first on the Awards page: the photo on stage beside a company-green panel with the
  * sector ranking, and the climb (+22 places, No. 49 in 2024 to No. 27 in 2026) as the highlight.
  */
 export function ClubFeature() {
@@ -14,12 +14,12 @@ export function ClubFeature() {
           <div className="grid overflow-hidden lg:grid-cols-[1.25fr_1fr]">
             <div className="relative aspect-[3/2] lg:aspect-auto lg:min-h-[480px]">
               <Image
-                src="/images/news/ghana-club-100-2026-team.webp"
-                alt="The Flokefama team with the Ghana Club 100 2026 trophy"
+                src="/images/news/ghana-club-100-2026-stage-1.webp"
+                alt="Flokefama’s CEO receiving the Ghana Club 100 2026 award on stage"
                 fill
                 priority
                 sizes="(min-width: 1024px) 640px, 100vw"
-                className="object-cover object-[50%_35%]"
+                className="object-cover object-right"
               />
             </div>
 
