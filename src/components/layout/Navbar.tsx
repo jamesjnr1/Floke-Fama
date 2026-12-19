@@ -70,7 +70,6 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [lightHeroSlide, setLightHeroSlide] = useState(false);
   const [open, setOpen] = useState(false);
-  const [hovered, setHovered] = useState<string | null>(null);
   const [menu, setMenu] = useState<string | null>(null);
   const [account, setAccount] = useState(false);
   const session = useSession();
@@ -139,40 +138,27 @@ export function Navbar() {
         )}
         <Logo tone={dark ? 'dark' : 'light'} markOnPhones={false} />
 
-        {/* Hover: a soft glass pill glides between items (shared layoutId). No underline. */}
-        <nav aria-label="Primary" className="hidden xl:block" onMouseLeave={() => { setHovered(null); setMenu(null); }}>
+        {/* Active tab: white and bold; the others are softer and brighten on hover. No pill, dot or underline. */}
+        <nav aria-label="Primary" className="hidden xl:block" onMouseLeave={() => setMenu(null)}>
           <ul className="flex items-center">
             {anchors.map((a) => {
               const active = isActive(pathname, a);
               const itemClass = cn(
-                'relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-[1rem] transition-colors 2xl:px-3 2xl:text-sm duration-300 focus-visible:outline-none',
-                dark ? 'text-white/80 hover:text-white' : 'text-ink-2 hover:text-ink',
+                'relative flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-[1rem] transition-colors 2xl:px-3 2xl:text-sm duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/70',
+                dark ? 'text-white/[0.78] hover:text-white' : 'text-ink-3 hover:text-ink',
                 active && (dark ? 'text-white' : 'text-ink'),
               );
               const inner = (
                 <>
-                  {hovered === a.label && (
-                    <motion.span
-                      layoutId="nav-hover"
-                      aria-hidden
-                      transition={{ type: 'spring', bounce: 0.18, duration: 0.45 }}
-                      className={cn(
-                        'absolute inset-0 rounded-full',
-                        dark ? 'bg-white/[0.08] shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] ring-1 ring-white/10' : 'bg-ink/[0.045] ring-1 ring-ink/[0.06]',
-                      )}
-                    />
-                  )}
-                  {active && !hovered && (
-                    <motion.span layoutId="nav-active" aria-hidden className={cn('absolute inset-0 rounded-full', dark ? 'bg-white/[0.06]' : 'bg-ink/[0.04]')} />
-                  )}
-                  <span className="relative flex items-center gap-2">
-                    {active && <span aria-hidden className="size-1.5 rounded-full bg-brand-400" />}
-                    {a.label}
+                  {/* The bold width is reserved for every tab, so the menu never shifts when the page changes. */}
+                  <span className="relative inline-grid justify-items-center">
+                    <span aria-hidden className="invisible col-start-1 row-start-1 font-bold">{a.label}</span>
+                    <span className={cn('col-start-1 row-start-1', active ? 'font-bold' : 'font-normal')}>{a.label}</span>
                   </span>
                 </>
               );
               return (
-                <li key={a.label} className="relative" onMouseEnter={() => { setHovered(a.label); setMenu(a.children ? a.label : null); }}>
+                <li key={a.label} className="relative" onMouseEnter={() => setMenu(a.children ? a.label : null)}>
                   {a.children ? (
                     <>
                       <button
@@ -180,7 +166,6 @@ export function Navbar() {
                         aria-expanded={menu === a.label}
                         aria-controls={`menu-${a.label}`}
                         onClick={() => setMenu((m) => (m === a.label ? null : a.label))}
-                        onFocus={() => setHovered(a.label)}
                         className={itemClass}
                       >
                         {inner}
@@ -196,8 +181,7 @@ export function Navbar() {
                     <Link
                       href={a.href}
                       aria-current={active ? 'page' : undefined}
-                      onFocus={() => { setHovered(a.label); setMenu(null); }}
-                      onBlur={() => setHovered(null)}
+                      onFocus={() => setMenu(null)}
                       className={itemClass}
                     >
                       {inner}
@@ -316,7 +300,7 @@ export function Navbar() {
                   <Link
                     href={item.href}
                     aria-current={matches(pathname, item.href) ? 'page' : undefined}
-                    className="flex items-center justify-between py-3.5 text-lg font-medium text-white aria-[current=page]:text-brand-300"
+                    className="flex items-center justify-between py-3.5 text-lg font-medium text-white/80 aria-[current=page]:font-bold aria-[current=page]:text-white"
                   >
                     {item.label} <Icon name="fi-rr-arrow-small-right" className="text-brand-400" />
                   </Link>

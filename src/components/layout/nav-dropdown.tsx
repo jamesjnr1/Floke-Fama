@@ -81,9 +81,8 @@ export function NavDropdown({ id, items, isOn, variant = menuStyle }: { id: stri
                 <span className="relative block aspect-[16/10] overflow-hidden bg-canvas">
                   <Image src={c.image} alt="" fill sizes="240px" className="object-cover transition-transform duration-700 group-hover:scale-[1.05]" />
                 </span>
-                <span className="mt-3 flex items-center gap-2 text-base font-bold tracking-[-0.02em] text-ink group-hover:text-brand-700">
+                <span className={cn('mt-3 block text-base tracking-[-0.02em] group-hover:text-brand-700', isOn(c.href) ? 'font-extrabold text-brand-700' : 'font-bold text-ink')}>
                   {c.label}
-                  {isOn(c.href) && <span aria-hidden className="size-1.5 rounded-full bg-brand-600" />}
                 </span>
                 <span className="mt-0.5 block pb-1 text-sm leading-snug text-ink-3">{c.hint}</span>
               </Link>
@@ -190,12 +189,10 @@ export function NavDropdown({ id, items, isOn, variant = menuStyle }: { id: stri
             <Link
               href={c.href}
               aria-current={isOn(c.href) ? 'page' : undefined}
-              className={cn('group flex items-center justify-between gap-3 rounded-[4px] px-4 py-3 transition hover:bg-white/[0.06] focus-visible:bg-white/[0.06] focus-visible:outline-none', isOn(c.href) && 'bg-white/[0.04]')}
+              className={cn('group flex items-center justify-between gap-3 rounded-[4px] px-4 py-3 transition hover:bg-white/[0.06] focus-visible:bg-white/[0.06] focus-visible:outline-none')}
             >
               <span>
-                <span className="flex items-center gap-2 text-sm font-medium text-white">
-                  {c.label} {isOn(c.href) && <span aria-hidden className="size-1.5 rounded-full bg-brand-400" />}
-                </span>
+                <span className={cn('block text-sm text-white', isOn(c.href) ? 'font-bold' : 'font-medium')}>{c.label}</span>
                 <span className="block text-xs text-white/75">{c.hint}</span>
               </span>
             </Link>
