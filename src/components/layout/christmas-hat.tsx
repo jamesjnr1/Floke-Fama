@@ -21,7 +21,7 @@ export function ChristmasHat() {
       alt=""
       aria-hidden
       draggable={false}
-      className="pointer-events-none absolute left-[86.5%] top-[-58%] w-[17%] max-w-none rotate-[8deg] select-none drop-shadow-[0_1px_1.5px_rgb(0_0_0/0.35)]"
+      className="pointer-events-none absolute left-[89.5%] top-[-34%] w-[16%] max-w-none rotate-[12deg] select-none drop-shadow-[0_1px_1.5px_rgb(0_0_0/0.35)]"
     />
   );
 }
