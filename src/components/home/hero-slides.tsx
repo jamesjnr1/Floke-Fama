@@ -11,7 +11,7 @@ import { playVideo } from '@/lib/play-video';
 import { CHRISTMAS_HREF, PREVIEW_COOKIE, christmasFlyer, christmasSlideOn } from '@/lib/christmas';
 
 /** How long each slide shows before the next, in seconds. */
-const SECONDS = 5; // the Christmas slide stays 10
+const SECONDS = 5; // the Christmas slide stays 15
 
 /** Products from the shop, two to a slide, with the shop's own photos (on white). */
 type Product = { slug: string; title: string; tag: string };
@@ -106,7 +106,7 @@ export function HeroSlides({ intro, media = [], mediaOnly = false }: { intro: Re
   useEffect(() => {
     if (held || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     // A video slide moves on when the video ends (see MediaSlide); give it longer in case that never fires
-    const t = setTimeout(() => go(index + 1), (slides[index].kind === 'media' && slides[index].m.kind === 'video' ? 45 : slides[index].kind === 'christmas' ? 10 : SECONDS) * 1000);
+    const t = setTimeout(() => go(index + 1), (slides[index].kind === 'media' && slides[index].m.kind === 'video' ? 45 : slides[index].kind === 'christmas' ? 15 : SECONDS) * 1000);
     return () => clearTimeout(t);
   }, [index, held, go, slides]);
 
