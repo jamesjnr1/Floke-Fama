@@ -11,10 +11,9 @@ import { Icon } from '@/components/ui/icon';
 import type { Article } from '@/data/articles';
 import { getArticles as getStudioArticles } from '@/lib/data';
 import { withSiteStories } from '@/data/site-stories';
-import { christmasOwnerPreview } from '@/lib/christmas';
 
 /** Every news article: the Studio's, with the site's own stories (Kpone Hospital) first. */
-const getArticles = async () => withSiteStories(await getStudioArticles(), await christmasOwnerPreview());
+const getArticles = async () => withSiteStories(await getStudioArticles());
 import { siteUrl, jsonLdHtml } from '@/lib/utils';
 import { Slideshow } from '@/components/ui/slideshow';
 
