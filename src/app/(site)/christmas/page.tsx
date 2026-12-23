@@ -12,7 +12,8 @@ export const metadata: Metadata = {
   title: 'Merry Christmas from Flokefama',
   description: 'May your Christmas be filled with happiness, warmth and unforgettable memories, and may the coming year bring even greater moments to celebrate.',
   alternates: { canonical: '/christmas' },
-  openGraph: { title: 'Merry Christmas from Flokefama', images: [christmasFlyer.src] },
+  openGraph: { title: 'Merry Christmas from Flokefama', images: [{ url: '/images/news/christmas-2026-og.jpg', width: 1200, height: 630, alt: 'The Flokefama Christmas 2026 flyer' }] },
+  twitter: { card: 'summary_large_image', images: ['/images/news/christmas-2026-og.jpg'] },
 };
 
 /** The Christmas 2026 greeting: the full flyer, with a short message beside it (not a regular news article). */
