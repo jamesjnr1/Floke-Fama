@@ -25,7 +25,22 @@ export async function GET(req: Request) {
   const expected = Buffer.from(PREVIEW_KEY_SHA256, 'hex');
   if (!key || !timingSafeEqual(given, expected)) return new NextResponse('Not found', { status: 404 });
   dm.enable();
-  const res = NextResponse.redirect(new URL('/', req.url), 307);
+  // A small page rather than a bare redirect, so a link shared on WhatsApp, email or social media shows the flyer as
+  // its preview; a browser goes straight on to the home page.
+  const site = new URL('/', req.url).origin;
+  const title = 'Merry Christmas from Flokefama';
+  const desc = 'A preview of flokefama.com as it will look on 25 December.';
+  const img = `${site}/images/news/christmas-2026-og.jpg`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="${desc}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Flokefama">
+<meta property="og:title" content="${title}"><meta property="og:description" content="${desc}">
+<meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Flokefama Christmas 2026 flyer">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${img}">
+<meta http-equiv="refresh" content="0;url=/"></head><body><p><a href="/">Open the Christmas preview</a></p></body></html>`;
+  const res = new NextResponse(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store' } });
   res.cookies.set(PREVIEW_COOKIE, '1', { path: '/', maxAge: 60 * 60 * 24 * 7, sameSite: 'lax', secure: true });
   return res;
 }
