@@ -8,7 +8,7 @@ import type { HeroMedia } from '@/lib/site-content';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
 import { playVideo } from '@/lib/play-video';
-import { CHRISTMAS_HREF, christmasFlyer, christmasSlideOn } from '@/lib/christmas';
+import { CHRISTMAS_HREF, PREVIEW_COOKIE, christmasFlyer, christmasSlideOn } from '@/lib/christmas';
 
 /** How long each slide shows before the next, in seconds. */
 const SECONDS = 5;
@@ -71,7 +71,7 @@ export function HeroSlides({ intro, media = [], mediaOnly = false }: { intro: Re
   // The Christmas flyer, second, from 25 December to Epiphany (lib/christmas.ts). Added after the page has loaded, by
   // the visitor's clock, so a cached page still shows it on the day.
   useEffect(() => {
-    if (!christmasSlideOn()) return;
+    if (!christmasSlideOn(Date.now(), document.cookie.split('; ').includes(`${PREVIEW_COOKIE}=1`))) return;
     setSlides((s) => (s.some((x) => x.kind === 'christmas') ? s : [s[0], { key: 'christmas', label: 'Merry Christmas from Flokefama', kind: 'christmas' }, ...s.slice(1)]));
   }, []);
   const [index, setIndex] = useState(0);

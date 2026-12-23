@@ -181,13 +181,13 @@ export const christmasStory: Story = {
 };
 
 /** The site's own stories, newest first: first in Featured news and in News, Blog & Press. The Christmas greeting only once it is live. */
-export const getSiteStories = (now = Date.now()): Story[] => [...(christmasLive(now) ? [christmasStory] : []), gc100Story, kponeStory];
+export const getSiteStories = (now = Date.now(), owner = false): Story[] => [...(christmasLive(now, owner) ? [christmasStory] : []), gc100Story, kponeStory];
 
 /**
  * The news list, newest first, with the site's own stories added. A story that is also in the Studio is taken from
  * the Studio (so it can be edited there); the copy here is only a fallback.
  */
-export const withSiteStories = <T extends { slug: string; date: string }>(list: T[]): (T | Story)[] => {
-  const own = getSiteStories();
+export const withSiteStories = <T extends { slug: string; date: string }>(list: T[], owner = false): (T | Story)[] => {
+  const own = getSiteStories(Date.now(), owner);
   return [...own.filter((s) => !list.some((a) => a.slug === s.slug)), ...list].sort((a, b) => b.date.localeCompare(a.date));
 };
