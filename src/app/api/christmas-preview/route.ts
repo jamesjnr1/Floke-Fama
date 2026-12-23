@@ -26,7 +26,7 @@ export async function GET(req: Request) {
   if (!key || !timingSafeEqual(given, expected)) return new NextResponse('Not found', { status: 404 });
   dm.enable();
   // A small page rather than a bare redirect, so a link shared on WhatsApp, email or social media shows the flyer as
-  // its preview; a browser goes straight on to the home page.
+  // its preview; a browser goes straight on to the home page (by script, which link-preview fetchers do not run).
   const site = new URL('/', req.url).origin;
   const title = 'Merry Christmas from Flokefama';
   const desc = 'A preview of flokefama.com as it will look on 25 December.';
@@ -39,7 +39,7 @@ export async function GET(req: Request) {
 <meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Flokefama Christmas 2026 flyer">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${img}">
-<meta http-equiv="refresh" content="0;url=/"></head><body><p><a href="/">Open the Christmas preview</a></p></body></html>`;
+</head><body><p><a href="/">Open the Christmas preview</a></p><script>location.replace("/")</script></body></html>`;
   const res = new NextResponse(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store' } });
   res.cookies.set(PREVIEW_COOKIE, '1', { path: '/', maxAge: 60 * 60 * 24 * 7, sameSite: 'lax', secure: true });
   return res;
