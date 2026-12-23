@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', images: ['/images/news/christmas-2026-og.jpg'] },
 };
 
-/** The Christmas 2026 greeting: the full flyer, with a short message beside it (not a regular news article). */
+/** The Christmas 2026 greeting, opened from the home page slide: the full flyer, with the message beside it (not a news post). */
 export default async function ChristmasPage() {
   if (!christmasLive(Date.now(), await christmasOwnerPreview())) notFound();
   return (
@@ -26,11 +26,7 @@ export default async function ChristmasPage() {
           <Image src={christmasFlyer.src} alt={christmasFlyer.alt} width={christmasFlyer.width} height={christmasFlyer.height} priority sizes="(min-width: 1024px) 560px, 92vw" className="h-auto w-full" />
         </div>
         <div>
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-ink-3">
-            <Link href="/events#news" className="hover:text-ink">News, Blog &amp; Press</Link>
-            <Icon name="fi-rr-angle-small-right" />
-            <span>25 December 2026</span>
-          </nav>
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#a87a22]">Season’s greetings · 25 December 2026</p>
           <h1 id="xmas-title" className="display mt-5 text-[clamp(2.25rem,1.5rem+2.6vw,3.75rem)] leading-[1.05] text-ink">
             Merry Christmas <span className="text-brand-600">from Flokefama</span>
           </h1>
@@ -47,9 +43,6 @@ export default async function ChristmasPage() {
           <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3">
             <Link href="/" className="group inline-flex items-center gap-1.5 font-semibold text-brand-700 hover:text-brand-800">
               Visit our home page <Icon name="fi-rr-arrow-small-right" className="transition-transform group-hover:translate-x-0.5" />
-            </Link>
-            <Link href="/events#news" className="group inline-flex items-center gap-1.5 font-semibold text-ink-2 hover:text-ink">
-              All news <Icon name="fi-rr-arrow-small-right" className="transition-transform group-hover:translate-x-0.5" />
             </Link>
           </div>
         </div>
