@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { NewsMore } from '@/components/media/news-more';
 import { getArticles } from '@/lib/data';
 import { storyHref, withSiteStories } from '@/data/site-stories';
+import { christmasOwnerPreview } from '@/lib/christmas';
 import { NewBadge } from '@/components/media/new-badge';
 
 export const formatDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -13,7 +14,7 @@ export const formatDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocale
  */
 export async function NewsGrid() {
   // The Kpone Hospital renovation (Nov 2026) first: it opens its section on the CSR page
-  const articles = withSiteStories(await getArticles());
+  const articles = withSiteStories(await getArticles(), await christmasOwnerPreview());
   return (
     <section id="news" className="scroll-mt-28 bg-paper section-y">
       <div className="mx-auto max-w-[1280px] px-5 md:px-10">

@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Icon } from '@/components/ui/icon';
-import { christmasFlyer, christmasLive } from '@/lib/christmas';
+import { christmasFlyer, christmasLive, christmasOwnerPreview } from '@/lib/christmas';
 
 // Checked again every 10 minutes, so the page appears shortly after midnight on 25 December
 export const revalidate = 600;
@@ -16,8 +16,8 @@ export const metadata: Metadata = {
 };
 
 /** The Christmas 2026 greeting: the full flyer, with a short message beside it (not a regular news article). */
-export default function ChristmasPage() {
-  if (!christmasLive()) notFound();
+export default async function ChristmasPage() {
+  if (!christmasLive(Date.now(), await christmasOwnerPreview())) notFound();
   return (
     <section aria-labelledby="xmas-title" className="relative isolate overflow-hidden bg-[#fbf8f1] pb-16 pt-32 md:pb-24 md:pt-40">
       <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 md:px-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
