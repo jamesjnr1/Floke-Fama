@@ -11,7 +11,7 @@ import { playVideo } from '@/lib/play-video';
 import { CHRISTMAS_HREF, PREVIEW_COOKIE, christmasFlyer, christmasSlideOn } from '@/lib/christmas';
 
 /** How long each slide shows before the next, in seconds. */
-const SECONDS = 5;
+const SECONDS = 5; // the Christmas slide stays 10
 
 /** Products from the shop, two to a slide, with the shop's own photos (on white). */
 type Product = { slug: string; title: string; tag: string };
@@ -68,11 +68,11 @@ const buildSlides = (media: HeroMedia[], mediaOnly: boolean): Slide[] => [
  */
 export function HeroSlides({ intro, media = [], mediaOnly = false }: { intro: React.ReactNode; media?: HeroMedia[]; mediaOnly?: boolean }) {
   const [slides, setSlides] = useState(() => buildSlides(media, mediaOnly));
-  // The Christmas flyer, second, from 25 December to Epiphany (lib/christmas.ts). Added after the page has loaded, by
+  // The Christmas flyer, first, from 25 December to Epiphany (lib/christmas.ts). Added after the page has loaded, by
   // the visitor's clock, so a cached page still shows it on the day.
   useEffect(() => {
     if (!christmasSlideOn(Date.now(), document.cookie.split('; ').includes(`${PREVIEW_COOKIE}=1`))) return;
-    setSlides((s) => (s.some((x) => x.kind === 'christmas') ? s : [s[0], { key: 'christmas', label: 'Merry Christmas from Flokefama', kind: 'christmas' }, ...s.slice(1)]));
+    setSlides((s) => (s.some((x) => x.kind === 'christmas') ? s : [{ key: 'christmas', label: 'Merry Christmas from Flokefama', kind: 'christmas' }, ...s]));
   }, []);
   const [index, setIndex] = useState(0);
   const [held, setHeld] = useState(false);
@@ -106,7 +106,7 @@ export function HeroSlides({ intro, media = [], mediaOnly = false }: { intro: Re
   useEffect(() => {
     if (held || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     // A video slide moves on when the video ends (see MediaSlide); give it longer in case that never fires
-    const t = setTimeout(() => go(index + 1), (slides[index].kind === 'media' && slides[index].m.kind === 'video' ? 45 : SECONDS) * 1000);
+    const t = setTimeout(() => go(index + 1), (slides[index].kind === 'media' && slides[index].m.kind === 'video' ? 45 : slides[index].kind === 'christmas' ? 10 : SECONDS) * 1000);
     return () => clearTimeout(t);
   }, [index, held, go, slides]);
 
