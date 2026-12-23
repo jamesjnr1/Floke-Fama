@@ -1,5 +1,6 @@
 import type { Article } from '@/data/articles';
 import { isNewSince } from '@/lib/new-label';
+import { CHRISTMAS_HREF, christmasFlyer, christmasLive } from '@/lib/christmas';
 
 /** A news story that opens another page of the site instead of a news article. */
 export type Story = Article & { href?: string };
@@ -162,12 +163,31 @@ export const gc100Story: Story = {
   source: '',
 };
 
-/** The site's own stories, newest first: first in Featured news and in News, Blog & Press. */
-export const siteStories: Story[] = [gc100Story, kponeStory];
+/**
+ * The Christmas 2026 greeting: the full flyer with a short message beside it, on a page of its own (/christmas).
+ * It appears in the news lists from 25 December (lib/christmas.ts).
+ */
+export const christmasStory: Story = {
+  slug: 'merry-christmas-2026',
+  title: 'Merry Christmas from Flokefama',
+  date: '2026-12-25',
+  categories: ['News'],
+  excerpt:
+    'May your Christmas be filled with happiness, warmth and unforgettable memories, and may the coming year bring even greater moments to celebrate. Merry Christmas and a joyful New Year!',
+  image: christmasFlyer,
+  blocks: [],
+  source: '',
+  href: CHRISTMAS_HREF,
+};
+
+/** The site's own stories, newest first: first in Featured news and in News, Blog & Press. The Christmas greeting only once it is live. */
+export const getSiteStories = (now = Date.now()): Story[] => [...(christmasLive(now) ? [christmasStory] : []), gc100Story, kponeStory];
 
 /**
  * The news list, newest first, with the site's own stories added. A story that is also in the Studio is taken from
  * the Studio (so it can be edited there); the copy here is only a fallback.
  */
-export const withSiteStories = <T extends { slug: string; date: string }>(list: T[]): (T | Story)[] =>
-  [...siteStories.filter((s) => !list.some((a) => a.slug === s.slug)), ...list].sort((a, b) => b.date.localeCompare(a.date));
+export const withSiteStories = <T extends { slug: string; date: string }>(list: T[]): (T | Story)[] => {
+  const own = getSiteStories();
+  return [...own.filter((s) => !list.some((a) => a.slug === s.slug)), ...list].sort((a, b) => b.date.localeCompare(a.date));
+};

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { NewsPhoto } from '@/components/media/news-photo';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { ReadingProgress, ShareButtons } from '@/components/media/article-chrome';
 import { ArticleBody, headingId } from '@/components/media/article-body';
 import { formatDate } from '@/components/media/news-grid';
@@ -49,6 +49,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const index = articles.findIndex((x) => x.slug === slug);
   if (index < 0) notFound();
   const a = articles[index];
+  // A story with a page of its own (the Christmas greeting) opens there
+  if ('href' in a && typeof a.href === 'string') redirect(a.href);
   const related = articles.filter((x) => x.slug !== a.slug).slice(0, 3);
   const toc = a.blocks.filter((b): b is { type: 'h'; text: string } => b.type === 'h');
   const jsonLd = {
