@@ -8,6 +8,7 @@ import type { HeroMedia } from '@/lib/site-content';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
 import { playVideo } from '@/lib/play-video';
+import { CHRISTMAS_HREF, christmasFlyer, christmasSlideOn } from '@/lib/christmas';
 
 /** How long each slide shows before the next, in seconds. */
 const SECONDS = 5;
@@ -33,7 +34,7 @@ const pairs: [Product, Product][] = [
   ],
 ];
 
-type Slide = { key: string; label: string } & ({ kind: 'intro' } | { kind: 'media'; m: HeroMedia } | { kind: 'placeholder'; video: boolean } | { kind: 'equipment'; e: (typeof equipment)[number] } | { kind: 'products'; pair: [Product, Product] });
+type Slide = { key: string; label: string } & ({ kind: 'intro' } | { kind: 'christmas' } | { kind: 'media'; m: HeroMedia } | { kind: 'placeholder'; video: boolean } | { kind: 'equipment'; e: (typeof equipment)[number] } | { kind: 'products'; pair: [Product, Product] });
 
 /**
  * The company first, then all the large equipment (unless the Studio says to show only the installations), then the
@@ -66,13 +67,19 @@ const buildSlides = (media: HeroMedia[], mediaOnly: boolean): Slide[] => [
  * Swipe on touch screens, or use the chevrons at the sides (the first slide has only next).
  */
 export function HeroSlides({ intro, media = [], mediaOnly = false }: { intro: React.ReactNode; media?: HeroMedia[]; mediaOnly?: boolean }) {
-  const [slides] = useState(() => buildSlides(media, mediaOnly));
+  const [slides, setSlides] = useState(() => buildSlides(media, mediaOnly));
+  // The Christmas flyer, second, from 25 December to Epiphany (lib/christmas.ts). Added after the page has loaded, by
+  // the visitor's clock, so a cached page still shows it on the day.
+  useEffect(() => {
+    if (!christmasSlideOn()) return;
+    setSlides((s) => (s.some((x) => x.kind === 'christmas') ? s : [s[0], { key: 'christmas', label: 'Merry Christmas from Flokefama', kind: 'christmas' }, ...s.slice(1)]));
+  }, []);
   const [index, setIndex] = useState(0);
   const [held, setHeld] = useState(false);
 
   // Let the global navigation know when the carousel is showing white-background shop products.
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent('flokefama:hero-slide', { detail: { light: slides[index].kind === 'products' } }));
+    window.dispatchEvent(new CustomEvent('flokefama:hero-slide', { detail: { light: slides[index].kind === 'products' || slides[index].kind === 'christmas' } }));
   }, [index, slides]);
   const touch = useRef<number | null>(null);
   const go = useCallback((i: number) => setIndex((i + slides.length) % slides.length), [slides.length]);
@@ -92,7 +99,7 @@ export function HeroSlides({ intro, media = [], mediaOnly = false }: { intro: Re
   const arrow = cn(
     // On phones they sit in the bottom corners, clear of the text
     'absolute bottom-2 z-10 grid size-12 place-items-center transition-opacity hover:opacity-75 md:bottom-auto md:top-1/2 md:-translate-y-1/2',
-    slides[index].kind === 'products' ? 'text-ink' : 'text-white drop-shadow-[0_1px_6px_rgb(0_0_0/0.5)]',
+    slides[index].kind === 'products' || slides[index].kind === 'christmas' ? 'text-ink' : 'text-white drop-shadow-[0_1px_6px_rgb(0_0_0/0.5)]',
   );
 
   // Move on after a while, unless the hero is held (hovered or focused) or the visitor asked for less motion
@@ -148,7 +155,7 @@ export function HeroSlides({ intro, media = [], mediaOnly = false }: { intro: Re
                 on ? 'opacity-100' : 'pointer-events-none opacity-0',
               )}
             >
-              {s.kind === 'intro' ? intro : s.kind === 'media' ? <MediaSlide m={s.m} n={i + 1} total={slides.length} on={on} onEnd={() => !held && go(i + 1)} /> : s.kind === 'placeholder' ? <PlaceholderSlide video={s.video} n={i + 1} total={slides.length} /> : s.kind === 'equipment' ? <EquipmentSlide e={s.e} n={i + 1} total={slides.length} priority={i === 1} /> : <ProductsSlide pair={s.pair} />}
+              {s.kind === 'intro' ? intro : s.kind === 'christmas' ? <ChristmasSlide /> : s.kind === 'media' ? <MediaSlide m={s.m} n={i + 1} total={slides.length} on={on} onEnd={() => !held && go(i + 1)} /> : s.kind === 'placeholder' ? <PlaceholderSlide video={s.video} n={i + 1} total={slides.length} /> : s.kind === 'equipment' ? <EquipmentSlide e={s.e} n={i + 1} total={slides.length} priority={i === 1} /> : <ProductsSlide pair={s.pair} />}
             </div>
           );
         })}
@@ -280,6 +287,31 @@ function ProductsSlide({ pair }: { pair: [Product, Product] }) {
             </span>
           </Link>
         ))}
+      </div>
+    </div>
+  );
+}
+
+/** The Christmas flyer in full on its cream background, with a short greeting and a link to the Christmas page. */
+function ChristmasSlide() {
+  return (
+    <div className="flex w-full self-stretch">
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[#fbf8f1]" />
+      <div className="mx-auto grid w-full max-w-[1280px] items-center gap-6 px-5 py-8 md:px-10 lg:grid-cols-[1fr_auto] lg:gap-16 lg:py-10">
+        <div className="order-2 text-center lg:order-1 lg:text-left">
+          <p className="display text-[clamp(1.9rem,1.2rem+2.4vw,3.5rem)] leading-[1.05] text-ink">
+            Merry Christmas <span className="text-brand-600">from Flokefama</span>
+          </p>
+          <p className="no-justify mx-auto mt-4 hidden max-w-lg text-lg leading-relaxed text-ink-2 md:block lg:mx-0">
+            May your Christmas be filled with happiness, warmth and unforgettable memories, and may the coming year bring even greater moments to celebrate.
+          </p>
+          <Link href={CHRISTMAS_HREF} className="group mt-5 inline-flex items-center gap-1.5 font-semibold text-brand-700 hover:text-brand-800">
+            Read our Christmas message <Icon name="fi-rr-arrow-small-right" className="transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        </div>
+        <Link href={CHRISTMAS_HREF} aria-label="Open our Christmas message" className="relative order-1 mx-auto block aspect-[4/5] h-[300px] shadow-[0_30px_60px_-30px_rgb(80_55_20/0.45)] sm:h-[380px] lg:order-2 lg:h-[min(54vh,480px)]">
+          <Image src={christmasFlyer.src} alt={christmasFlyer.alt} fill sizes="(min-width: 1024px) 450px, 300px" className="object-contain" />
+        </Link>
       </div>
     </div>
   );
