@@ -156,8 +156,8 @@ export function HeroSlides({ intro, media = [], mediaOnly = false }: { intro: Re
                 on ? 'opacity-100' : 'pointer-events-none opacity-0',
               )}
             >
-              {/* White snow for the holidays (until 3 January), behind this slide's text */}
-              {on && <HeroSnow />}
+              {/* Snow on the Christmas slide only, behind its text */}
+              {on && s.kind === 'christmas' && <HeroSnow />}
               {s.kind === 'intro' ? intro : s.kind === 'christmas' ? <ChristmasSlide /> : s.kind === 'media' ? <MediaSlide m={s.m} n={i + 1} total={slides.length} on={on} onEnd={() => !held && go(i + 1)} /> : s.kind === 'placeholder' ? <PlaceholderSlide video={s.video} n={i + 1} total={slides.length} /> : s.kind === 'equipment' ? <EquipmentSlide e={s.e} n={i + 1} total={slides.length} priority={i === 1} /> : <ProductsSlide pair={s.pair} />}
             </div>
           );

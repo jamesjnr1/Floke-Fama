@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { PREVIEW_COOKIE, christmasLive } from '@/lib/christmas';
 
-/** The hat comes off by itself at midnight on 3 January 2027 (Ghana time, GMT). */
+/** The hat goes on with the other Christmas changes on 25 December and comes off by itself at midnight on 3 January 2027 (Ghana time, GMT). */
 const UNTIL = Date.parse('2027-01-03T00:00:00Z');
 
 /**
@@ -12,7 +13,10 @@ const UNTIL = Date.parse('2027-01-03T00:00:00Z');
  */
 export function ChristmasHat() {
   const [on, setOn] = useState(false);
-  useEffect(() => setOn(Date.now() < UNTIL), []);
+  useEffect(() => {
+    const now = Date.now();
+    setOn(christmasLive(now, document.cookie.includes(`${PREVIEW_COOKIE}=1`)) && now < UNTIL);
+  }, []);
   if (!on) return null;
   return (
     // eslint-disable-next-line @next/next/no-img-element
