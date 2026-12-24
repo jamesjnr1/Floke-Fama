@@ -12,7 +12,9 @@ const UNTIL = Date.parse('2027-01-03T00:00:00Z');
  * clock, so a cached page still puts it on and takes it off on the day.
  */
 export function ChristmasHat({ on: where = 'mark', className }: { on?: 'mark' | 'wordmark'; className?: string }) {
-  const [on, setOn] = useState(false);
+  // Drawn with the page (so the opening animation shows it from its first frame), then taken off by the visitor's
+  // clock once the date has passed, so a cached page still drops it on the day
+  const [on, setOn] = useState(true);
   useEffect(() => setOn(Date.now() < UNTIL), []);
   if (!on) return null;
   return (

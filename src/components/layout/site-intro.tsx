@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect } from 'react';
 import { decideIntro } from '@/lib/intro';
+import { ChristmasHat } from '@/components/layout/christmas-hat';
 import { LogoMark, LogoWordmark } from '@/components/layout/logo';
 
 /**
@@ -59,10 +60,18 @@ export function SiteIntro({ storageKey = 'ff-intro', target: targetSelector = 'h
       <div data-intro-bg className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,#0f7a4a_0%,#0a5a36_45%,#063d25_100%)]" />
       {!bigLogo && (
         /* The header logo (mark 32px, gap 6px, lettering 19px tall) drawn larger: 1.8× on phones, 3× on tablets, 3.75× on
-           computers. The move scales it down onto the header logo exactly */
+           computers. The move scales it down onto the header logo exactly; phones show the lettering alone, as the header
+           does there */
         <div className="site-intro-logo relative flex origin-top-left items-center gap-[11px] sm:gap-[18px] lg:gap-[22.5px]">
-          <LogoMark className="size-[57.6px] sm:size-24 lg:size-[120px]" />
-          <LogoWordmark className="h-[34.2px] text-white sm:h-[57px] lg:h-[71.25px]" />
+          {/* The Santa hat sits where the header's does (on the symbol; on the lettering's "F" when phones hide the symbol) */}
+          <span className="relative inline-flex shrink-0 max-md:hidden">
+            <LogoMark className="size-[57.6px] sm:size-24 lg:size-[120px]" />
+            <ChristmasHat on="mark" />
+          </span>
+          <span className="relative inline-flex shrink-0">
+            <LogoWordmark className="h-[34.2px] text-white sm:h-[57px] lg:h-[71.25px]" />
+            <ChristmasHat on="wordmark" className="md:hidden" />
+          </span>
         </div>
       )}
       {bigLogo && (
