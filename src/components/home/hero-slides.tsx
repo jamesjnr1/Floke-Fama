@@ -68,11 +68,12 @@ const buildSlides = (media: HeroMedia[], mediaOnly: boolean): Slide[] => [
  */
 export function HeroSlides({ intro, media = [], mediaOnly = false }: { intro: React.ReactNode; media?: HeroMedia[]; mediaOnly?: boolean }) {
   const [slides, setSlides] = useState(() => buildSlides(media, mediaOnly));
-  // The Christmas flyer, first, from 25 December to Epiphany (lib/christmas.ts). Added after the page has loaded, by
-  // the visitor's clock, so a cached page still shows it on the day.
+  // Over the festive season (25 December to Epiphany, lib/christmas.ts) the hero is the Christmas slide alone; the other
+  // slides come back after it. Set after the page has loaded, by the visitor's clock, so a cached page still changes on
+  // the day.
   useEffect(() => {
     if (!christmasSlideOn(Date.now(), document.cookie.split('; ').includes(`${PREVIEW_COOKIE}=1`))) return;
-    setSlides((s) => (s.some((x) => x.kind === 'christmas') ? s : [{ key: 'christmas', label: 'Merry Christmas from Flokefama', kind: 'christmas' }, ...s]));
+    setSlides([{ key: 'christmas', label: 'Merry Christmas from Flokefama', kind: 'christmas' }]);
   }, []);
   const [index, setIndex] = useState(0);
   const [held, setHeld] = useState(false);
@@ -104,7 +105,7 @@ export function HeroSlides({ intro, media = [], mediaOnly = false }: { intro: Re
 
   // Move on after a while, unless the hero is held (hovered or focused) or the visitor asked for less motion
   useEffect(() => {
-    if (held || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (held || slides.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     // A video slide moves on when the video ends (see MediaSlide); give it longer in case that never fires
     const t = setTimeout(() => go(index + 1), (slides[index].kind === 'media' && slides[index].m.kind === 'video' ? 45 : slides[index].kind === 'christmas' ? 20 : SECONDS) * 1000);
     return () => clearTimeout(t);
@@ -162,14 +163,16 @@ export function HeroSlides({ intro, media = [], mediaOnly = false }: { intro: Re
       </div>
 
       {/* Previous and next: bold chevrons at the left and right edges; the first slide has only the one to the right */}
-      {index > 0 && (
+      {index > 0 && slides.length > 1 && (
         <button type="button" onClick={() => choose(index - 1)} aria-label="Previous slide" className={cn(arrow, 'left-1 md:left-4')}>
           <Chevron className="rotate-90" />
         </button>
       )}
-      <button type="button" onClick={() => choose(index + 1)} aria-label="Next slide" className={cn(arrow, 'right-1 md:right-4')}>
-        <Chevron className="-rotate-90" />
-      </button>
+      {slides.length > 1 && (
+        <button type="button" onClick={() => choose(index + 1)} aria-label="Next slide" className={cn(arrow, 'right-1 md:right-4')}>
+          <Chevron className="-rotate-90" />
+        </button>
+      )}
     </div>
   );
 }
@@ -300,9 +303,9 @@ function ChristmasSlide() {
       {/* A Christmas tree at the left edge and a garland down the right edge (photos on white), behind the text */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-[8] overflow-hidden">
         <Image src="/images/christmas/tree.webp" alt="" width={1800} height={1800} sizes="(min-width: 1024px) 760px, 360px" className="absolute bottom-0 left-0 hidden h-[72%] w-auto max-w-none [mask-image:linear-gradient(90deg,#000_38%,transparent_56%)] md:block lg:h-[80%]" />
-        <Image src="/images/christmas/garland.webp" alt="" width={1125} height={2000} sizes="(min-width: 1024px) 420px, 240px" className="absolute right-0 top-0 h-full w-[64px] max-w-none object-cover object-right [mask-image:linear-gradient(270deg,#000_70%,transparent_100%)] md:w-auto md:object-contain md:[mask-image:linear-gradient(270deg,#000_22%,transparent_40%)]" />
+        <Image src="/images/christmas/garland.webp" alt="" width={1125} height={2000} sizes="(min-width: 1024px) 420px, 240px" className="absolute right-0 top-0 hidden h-full w-auto max-w-none [mask-image:linear-gradient(270deg,#000_22%,transparent_40%)] md:block" />
       </div>
-      <div className="mx-auto grid w-full max-w-[1280px] items-center gap-6 px-5 py-8 pr-14 md:px-10 md:pr-20 lg:grid-cols-[1fr_auto] lg:gap-10 lg:py-10 lg:pl-[min(11vw,160px)] lg:pr-[110px]">
+      <div className="mx-auto grid w-full max-w-[1280px] items-center gap-6 px-5 py-8 md:px-10 md:pr-20 lg:grid-cols-[1fr_auto] lg:gap-10 lg:py-10 lg:pl-[min(11vw,160px)] lg:pr-[110px]">
         <div className="order-2 text-center lg:order-1 lg:text-left">
           <p className="display text-[clamp(2rem,1.2rem+2.1vw,3.4rem)] leading-[1.06] text-ink">
             <span className="whitespace-nowrap">Merry Christmas</span> <span className="whitespace-nowrap text-brand-600">from Flokefama</span>
