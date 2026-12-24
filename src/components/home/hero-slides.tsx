@@ -8,7 +8,7 @@ import type { HeroMedia } from '@/lib/site-content';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
 import { playVideo } from '@/lib/play-video';
-import { CHRISTMAS_HREF, PREVIEW_COOKIE, christmasFlyer, christmasSlideOn } from '@/lib/christmas';
+import { CHRISTMAS_HREF, PREVIEW_COOKIE, christmasSlideOn, greeting } from '@/lib/christmas';
 
 /** How long each slide shows before the next, in seconds. */
 const SECONDS = 5; // the Christmas slide stays 20
@@ -73,7 +73,7 @@ export function HeroSlides({ intro, media = [], mediaOnly = false }: { intro: Re
   // the day.
   useEffect(() => {
     if (!christmasSlideOn(Date.now(), document.cookie.split('; ').includes(`${PREVIEW_COOKIE}=1`))) return;
-    setSlides([{ key: 'christmas', label: 'Merry Christmas from Flokefama', kind: 'christmas' }]);
+    setSlides([{ key: 'christmas', label: greeting().title, kind: 'christmas' }]);
   }, []);
   const [index, setIndex] = useState(0);
   const [held, setHeld] = useState(false);
@@ -297,6 +297,8 @@ function ProductsSlide({ pair }: { pair: [Product, Product] }) {
 
 /** The Christmas flyer in full on its cream background, with a short greeting and a link to the Christmas page. */
 function ChristmasSlide() {
+  // Drawn only after the page has loaded (the slide is added by the visitor's clock), so the date is read here
+  const g = greeting();
   return (
     <div className="flex w-full self-stretch">
       <div aria-hidden className="absolute inset-0 -z-10 bg-white" />
@@ -308,17 +310,17 @@ function ChristmasSlide() {
       <div className="mx-auto grid w-full max-w-[1280px] items-center gap-6 px-5 py-8 md:px-10 md:pr-20 lg:grid-cols-[1fr_auto] lg:gap-10 lg:py-10 lg:pl-[min(11vw,160px)] lg:pr-[110px]">
         <div className="order-2 text-center lg:order-1 lg:text-left">
           <p className="display text-[clamp(2rem,1.2rem+2.1vw,3.4rem)] leading-[1.06] text-ink">
-            <span className="whitespace-nowrap">Merry Christmas</span> <span className="whitespace-nowrap text-brand-600">from Flokefama</span>
+            <span className="whitespace-nowrap">{g.first}</span> <span className="whitespace-nowrap text-brand-600">from Flokefama</span>
           </p>
           <p className="no-justify mx-auto mt-4 hidden max-w-md text-base leading-relaxed text-ink-2 md:block lg:mx-0">
-            May your Christmas be filled with happiness, warmth and unforgettable memories, and may the coming year bring even greater moments to celebrate.
+            {g.short}
           </p>
           <Link href={CHRISTMAS_HREF} className="group mt-5 inline-flex items-center gap-1.5 font-semibold text-brand-700 hover:text-brand-800">
-            Read our Christmas message <Icon name="fi-rr-arrow-small-right" className="transition-transform group-hover:translate-x-0.5" />
+            {g.link} <Icon name="fi-rr-arrow-small-right" className="transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
-        <Link href={CHRISTMAS_HREF} aria-label="Open our Christmas message" className="relative order-1 mx-auto block aspect-[4/5] h-[300px] shadow-[0_30px_60px_-30px_rgb(80_55_20/0.45)] sm:h-[360px] lg:order-2 lg:h-[min(48vh,420px)]">
-          <Image src={christmasFlyer.src} alt={christmasFlyer.alt} fill quality={92} sizes="(min-width: 1024px) 720px, 600px" className="object-contain" />
+        <Link href={CHRISTMAS_HREF} aria-label={g.link.replace('Read', 'Open')} style={{ aspectRatio: `${g.flyer.width} / ${g.flyer.height}` }} className="relative order-1 mx-auto block h-[300px] shadow-[0_30px_60px_-30px_rgb(80_55_20/0.45)] sm:h-[360px] lg:order-2 lg:h-[min(48vh,420px)]">
+          <Image src={g.flyer.src} alt={g.flyer.alt} fill quality={92} sizes="(min-width: 1024px) 720px, 600px" className="object-contain" />
         </Link>
       </div>
     </div>
