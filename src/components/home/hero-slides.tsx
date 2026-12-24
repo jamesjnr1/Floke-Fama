@@ -8,6 +8,7 @@ import type { HeroMedia } from '@/lib/site-content';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
 import { playVideo } from '@/lib/play-video';
+import { GoldSnow } from '@/components/home/gold-snow';
 import { CHRISTMAS_HREF, PREVIEW_COOKIE, christmasFlyer, christmasSlideOn } from '@/lib/christmas';
 
 /** How long each slide shows before the next, in seconds. */
@@ -160,6 +161,9 @@ export function HeroSlides({ intro, media = [], mediaOnly = false }: { intro: Re
           );
         })}
       </div>
+
+      {/* Small gold snowflakes over every slide for the holidays (until 3 January) */}
+      <GoldSnow />
 
       {/* Previous and next: bold chevrons at the left and right edges; the first slide has only the one to the right */}
       {index > 0 && (
