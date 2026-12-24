@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { draftMode } from 'next/headers';
+import { cookies, draftMode } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { PREVIEW_COOKIE, PREVIEW_KEY_SHA256 } from '@/lib/christmas';
 
@@ -25,6 +25,13 @@ export async function GET(req: Request) {
   const expected = Buffer.from(PREVIEW_KEY_SHA256, 'hex');
   if (!key || !timingSafeEqual(given, expected)) return new NextResponse('Not found', { status: 404 });
   dm.enable();
+  // Draft mode normally ends when the browser closes, while the preview cookie lasts 7 days; the slide would then show
+  // but its "Read our Christmas message" button would open "Page not found". Keep both for the same 7 days.
+  const jar = await cookies();
+  const bypass = jar.get('__prerender_bypass');
+  if (bypass) {
+    jar.set('__prerender_bypass', bypass.value, { path: '/', httpOnly: true, sameSite: 'none', secure: true, maxAge: 60 * 60 * 24 * 7 });
+  }
   // A small page rather than a bare redirect, so a link shared on WhatsApp, email or social media shows the flyer as
   // its preview; a browser goes straight on to the home page (by script, which link-preview fetchers do not run).
   const site = new URL('/', req.url).origin;
