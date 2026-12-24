@@ -8,7 +8,7 @@ import type { HeroMedia } from '@/lib/site-content';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
 import { playVideo } from '@/lib/play-video';
-import { GoldSnow } from '@/components/home/gold-snow';
+import { HeroSnow } from '@/components/home/hero-snow';
 import { CHRISTMAS_HREF, PREVIEW_COOKIE, christmasFlyer, christmasSlideOn } from '@/lib/christmas';
 
 /** How long each slide shows before the next, in seconds. */
@@ -156,14 +156,13 @@ export function HeroSlides({ intro, media = [], mediaOnly = false }: { intro: Re
                 on ? 'opacity-100' : 'pointer-events-none opacity-0',
               )}
             >
+              {/* White snow for the holidays (until 3 January), behind this slide's text */}
+              {on && <HeroSnow />}
               {s.kind === 'intro' ? intro : s.kind === 'christmas' ? <ChristmasSlide /> : s.kind === 'media' ? <MediaSlide m={s.m} n={i + 1} total={slides.length} on={on} onEnd={() => !held && go(i + 1)} /> : s.kind === 'placeholder' ? <PlaceholderSlide video={s.video} n={i + 1} total={slides.length} /> : s.kind === 'equipment' ? <EquipmentSlide e={s.e} n={i + 1} total={slides.length} priority={i === 1} /> : <ProductsSlide pair={s.pair} />}
             </div>
           );
         })}
       </div>
-
-      {/* Small gold snowflakes over every slide for the holidays (until 3 January) */}
-      <GoldSnow />
 
       {/* Previous and next: bold chevrons at the left and right edges; the first slide has only the one to the right */}
       {index > 0 && (
