@@ -302,9 +302,9 @@ function ChristmasSlide() {
         <Image src="/images/christmas/tree.webp" alt="" width={1800} height={1800} sizes="(min-width: 1024px) 760px, 360px" className="absolute bottom-0 left-0 hidden h-[72%] w-auto max-w-none [mask-image:linear-gradient(90deg,#000_38%,transparent_56%)] md:block lg:h-[80%]" />
         <Image src="/images/christmas/garland.webp" alt="" width={1125} height={2000} sizes="(min-width: 1024px) 420px, 240px" className="absolute right-0 top-0 h-full w-[64px] max-w-none object-cover object-right [mask-image:linear-gradient(270deg,#000_70%,transparent_100%)] md:w-auto md:object-contain md:[mask-image:linear-gradient(270deg,#000_22%,transparent_40%)]" />
       </div>
-      <div className="mx-auto grid w-full max-w-[1280px] items-center gap-6 px-5 py-8 pr-14 md:px-10 md:pr-20 lg:grid-cols-[1fr_auto] lg:gap-10 lg:py-10 lg:pl-[min(19vw,260px)] lg:pr-[110px]">
+      <div className="mx-auto grid w-full max-w-[1280px] items-center gap-6 px-5 py-8 pr-14 md:px-10 md:pr-20 lg:grid-cols-[1fr_auto] lg:gap-10 lg:py-10 lg:pl-[min(16vw,220px)] lg:pr-[110px]">
         <div className="order-2 text-center lg:order-1 lg:text-left">
-          <p className="display text-[clamp(1.75rem,1.1rem+1.6vw,2.75rem)] leading-[1.1] text-ink">
+          <p className="display text-[clamp(2rem,1.2rem+2.1vw,3.4rem)] leading-[1.06] text-ink">
             <span className="whitespace-nowrap">Merry Christmas</span> <span className="whitespace-nowrap text-brand-600">from Flokefama</span>
           </p>
           <p className="no-justify mx-auto mt-4 hidden max-w-md text-base leading-relaxed text-ink-2 md:block lg:mx-0">
