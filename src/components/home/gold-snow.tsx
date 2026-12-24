@@ -21,7 +21,7 @@ const rnd = seq(2027);
 const flakes = Array.from({ length: COUNT }, (_, i) => ({
   i,
   left: rnd() * 100, // % across the hero
-  size: 10 + rnd() * 9, // px
+  size: 12 + rnd() * 10, // px
   fall: 9 + rnd() * 9, // s to cross the hero
   delay: -rnd() * 18, // s, negative so the hero starts already snowing
   sway: 10 + rnd() * 26, // px side to side
@@ -29,27 +29,10 @@ const flakes = Array.from({ length: COUNT }, (_, i) => ({
   fade: 0.75 + rnd() * 0.25,
 }));
 
-/** A six-armed snowflake, drawn in gold. */
+/** One snowflake: the chosen snowflake picture, coloured gold (public/images/gold-snowflake.webp). */
 function Flake({ size }: { size: number }) {
-  return (
-    <svg viewBox="-10 -10 20 20" width={size} height={size} aria-hidden>
-      <defs>
-        <linearGradient id="gold-snow" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ffe58a" />
-          <stop offset="0.5" stopColor="#f0bd3a" />
-          <stop offset="1" stopColor="#c98f17" />
-        </linearGradient>
-      </defs>
-      <g stroke="url(#gold-snow)" strokeWidth="2.1" strokeLinecap="round" fill="none">
-        {[0, 60, 120].map((r) => (
-          <g key={r} transform={`rotate(${r})`}>
-            <path d="M0-9V9" />
-            <path d="M-2.6-6.4 0-4.2 2.6-6.4M-2.6 6.4 0 4.2 2.6 6.4" />
-          </g>
-        ))}
-      </g>
-    </svg>
-  );
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src="/images/gold-snowflake.webp" alt="" width={size} height={size} draggable={false} className="block select-none" />;
 }
 
 /**
