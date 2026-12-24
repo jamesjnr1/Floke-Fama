@@ -315,7 +315,7 @@ function ChristmasSlide() {
           </Link>
         </div>
         <Link href={CHRISTMAS_HREF} aria-label="Open our Christmas message" className="relative order-1 mx-auto block aspect-[4/5] h-[300px] shadow-[0_30px_60px_-30px_rgb(80_55_20/0.45)] sm:h-[360px] lg:order-2 lg:h-[min(48vh,420px)]">
-          <Image src={christmasFlyer.src} alt={christmasFlyer.alt} fill sizes="(min-width: 1024px) 450px, 300px" className="object-contain" />
+          <Image src={christmasFlyer.src} alt={christmasFlyer.alt} fill quality={92} sizes="(min-width: 1024px) 720px, 600px" className="object-contain" />
         </Link>
       </div>
     </div>

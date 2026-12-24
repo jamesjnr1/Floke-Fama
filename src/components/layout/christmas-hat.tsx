@@ -22,7 +22,7 @@ export function ChristmasHat({ on: where = 'mark', className }: { on?: 'mark' | 
       alt=""
       aria-hidden
       draggable={false}
-      className={`pointer-events-none absolute max-w-none select-none drop-shadow-[0_1px_1.5px_rgb(0_0_0/0.35)] ${where === 'mark' ? 'left-[-22%] top-[-46%] w-[82%]' : 'left-[-9%] top-[-62%] w-[14%]'} ${className ?? ''}`}
+      className={`pointer-events-none absolute max-w-none select-none drop-shadow-[0_1px_1.5px_rgb(0_0_0/0.35)] ${where === 'mark' ? 'left-[-16%] top-[-30%] w-[78%]' : 'left-[-9%] top-[-62%] w-[14%]'} ${className ?? ''}`}
       style={{ transform: `rotate(${where === 'mark' ? -18 : -16}deg) scaleX(-1)` }}
     />
   );

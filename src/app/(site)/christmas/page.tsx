@@ -23,7 +23,7 @@ export default async function ChristmasPage() {
     <section aria-labelledby="xmas-title" className="relative isolate overflow-hidden bg-[#fbf8f1] pb-16 pt-32 md:pb-24 md:pt-40">
       <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 md:px-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
         <div className="relative mx-auto w-full max-w-[560px] shadow-[0_40px_80px_-40px_rgb(80_55_20/0.45)]">
-          <Image src={christmasFlyer.src} alt={christmasFlyer.alt} width={christmasFlyer.width} height={christmasFlyer.height} priority sizes="(min-width: 1024px) 560px, 92vw" className="h-auto w-full" />
+          <Image src={christmasFlyer.src} alt={christmasFlyer.alt} width={christmasFlyer.width} height={christmasFlyer.height} priority quality={92} sizes="(min-width: 1024px) 1100px, 100vw" className="h-auto w-full" />
         </div>
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#a87a22]">Season’s greetings · 25 December 2026</p>
