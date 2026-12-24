@@ -8,7 +8,6 @@ import type { HeroMedia } from '@/lib/site-content';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
 import { playVideo } from '@/lib/play-video';
-import { HeroSnow } from '@/components/home/hero-snow';
 import { CHRISTMAS_HREF, PREVIEW_COOKIE, christmasFlyer, christmasSlideOn } from '@/lib/christmas';
 
 /** How long each slide shows before the next, in seconds. */
@@ -156,8 +155,6 @@ export function HeroSlides({ intro, media = [], mediaOnly = false }: { intro: Re
                 on ? 'opacity-100' : 'pointer-events-none opacity-0',
               )}
             >
-              {/* Snow on the Christmas slide only, behind its text */}
-              {on && s.kind === 'christmas' && <HeroSnow />}
               {s.kind === 'intro' ? intro : s.kind === 'christmas' ? <ChristmasSlide /> : s.kind === 'media' ? <MediaSlide m={s.m} n={i + 1} total={slides.length} on={on} onEnd={() => !held && go(i + 1)} /> : s.kind === 'placeholder' ? <PlaceholderSlide video={s.video} n={i + 1} total={slides.length} /> : s.kind === 'equipment' ? <EquipmentSlide e={s.e} n={i + 1} total={slides.length} priority={i === 1} /> : <ProductsSlide pair={s.pair} />}
             </div>
           );
@@ -299,8 +296,13 @@ function ProductsSlide({ pair }: { pair: [Product, Product] }) {
 function ChristmasSlide() {
   return (
     <div className="flex w-full self-stretch">
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[#fbf8f1]" />
-      <div className="mx-auto grid w-full max-w-[1280px] items-center gap-6 px-5 py-8 md:px-10 lg:grid-cols-[1fr_auto] lg:gap-16 lg:py-10">
+      <div aria-hidden className="absolute inset-0 -z-10 bg-white" />
+      {/* A Christmas tree at the left edge and a garland down the right edge (photos on white), behind the text */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-[8] overflow-hidden">
+        <Image src="/images/christmas/tree.webp" alt="" width={1800} height={1800} sizes="(min-width: 1024px) 760px, 360px" className="absolute bottom-0 left-0 hidden h-[72%] w-auto max-w-none [mask-image:linear-gradient(90deg,#000_38%,transparent_56%)] md:block lg:h-full" />
+        <Image src="/images/christmas/garland.webp" alt="" width={1125} height={2000} sizes="(min-width: 1024px) 420px, 240px" className="absolute right-0 top-0 h-full w-[64px] max-w-none object-cover object-right [mask-image:linear-gradient(270deg,#000_70%,transparent_100%)] md:w-auto md:object-contain md:[mask-image:linear-gradient(270deg,#000_22%,transparent_40%)]" />
+      </div>
+      <div className="mx-auto grid w-full max-w-[1280px] items-center gap-6 px-5 py-8 pr-14 md:px-10 md:pr-20 lg:grid-cols-[1fr_auto] lg:gap-10 lg:py-10 lg:pl-[min(21vw,300px)] lg:pr-[110px]">
         <div className="order-2 text-center lg:order-1 lg:text-left">
           <p className="display text-[clamp(1.9rem,1.2rem+2.4vw,3.5rem)] leading-[1.05] text-ink">
             Merry Christmas <span className="text-brand-600">from Flokefama</span>
