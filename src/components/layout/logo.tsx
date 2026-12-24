@@ -31,7 +31,6 @@ export function LogoWordmark({ className }: { className?: string }) {
       <path d="M219.7 33.99L211.78 33.99L210.31 6.77L206.06 30.23C205.84 31.5 205.35 32.52 204.59 33.32C203.82 34.11 202.93 34.51 201.92 34.51C200.87 34.51 199.98 34.13 199.25 33.37C198.52 32.6 198.02 31.56 197.77 30.23L193.67 7.53L192.15 33.99L184.23 33.99L186.9 7.25C187.16 4.64 187.72 2.78 188.59 1.67C189.47 0.56 191.08 0 193.43 0C196.8 0 198.79 2.03 199.39 6.1L201.82 22.21L202.06 22.21L204.49 6.1C205.1 2.03 207.1 0 210.5 0C212.88 0 214.5 0.54 215.36 1.62C216.22 2.7 216.77 4.58 217.03 7.25L219.7 33.99" />
       <path d="M246.87 33.99L238.53 33.99L238.53 22.36L233.33 22.36L233.33 14.82L238.53 14.82L238.53 11.68C238.53 10.41 238.22 9.4 237.6 8.65C236.98 7.9 236.16 7.53 235.14 7.53C234.09 7.53 233.27 7.9 232.66 8.63C232.06 9.36 231.76 10.38 231.76 11.68L231.76 33.99L223.46 33.99L223.46 12.06C223.46 8.44 224.54 5.52 226.68 3.31C228.83 1.1 231.65 0 235.14 0C238.64 0 241.46 1.11 243.63 3.34C245.79 5.56 246.87 8.47 246.87 12.06L246.87 33.99" />
     </svg>
-    <ChristmasHat />
     </span>
   );
 }
@@ -43,8 +42,14 @@ export function LogoWordmark({ className }: { className?: string }) {
 export function Logo({ className, tone = 'dark', markOnPhones = true }: { className?: string; tone?: 'dark' | 'light'; markOnPhones?: boolean }) {
   return (
     <Link href="/" aria-label="Flokefama home" data-intro-target="" className={cn('flex items-center gap-1.5', className)}>
-      <LogoMark className={markOnPhones ? undefined : 'size-8 shrink-0 max-md:hidden'} />
-      <LogoWordmark className={tone === 'dark' ? 'text-white' : 'text-[#00703A]'} />
+      <span className={cn('relative inline-flex shrink-0', !markOnPhones && 'max-md:hidden')}>
+        <LogoMark />
+        <ChristmasHat on="mark" />
+      </span>
+      <span className="relative inline-flex shrink-0">
+        <LogoWordmark className={tone === 'dark' ? 'text-white' : 'text-[#00703A]'} />
+        {!markOnPhones && <ChristmasHat on="wordmark" className="md:hidden" />}
+      </span>
     </Link>
   );
 }
