@@ -32,7 +32,7 @@ export const CHRISTMAS_HREF = '/christmas';
 export const christmasFlyer = {
   src: '/images/news/christmas-2026.webp',
   alt: 'Merry Christmas from Flokefama: May your Christmas be filled with happiness, warmth and unforgettable memories, and may the coming year bring even greater moments to celebrate. Merry Christmas and a joyful New Year!',
-  width: 1600,
-  height: 2000,
+  width: 2000,
+  height: 2500,
   backdrop: '#f6efe1',
 };
