@@ -73,9 +73,15 @@ export function EventCards({ upcoming, past }: { upcoming: EventItem[]; past: Ev
                     </p>
                     <h3 className="mt-3 text-[clamp(1.6rem,1.2rem+1.3vw,2.5rem)] font-bold leading-[1.1] tracking-[-0.02em] text-ink">{e.title}</h3>
                     <p className="no-justify mt-4 line-clamp-4 text-base leading-relaxed text-ink-2 md:text-[1.0625rem]">{e.body}</p>
-                    <div className="mt-6 flex flex-wrap gap-2.5">
-                      <span className="rounded-full border border-line px-4 py-2 text-[0.9375rem] text-ink">{longDay(e.date)}</span>
-                      {e.venue && <span className="rounded-full border border-line px-4 py-2 text-[0.9375rem] text-ink">{e.venue}</span>}
+                    <div className="mt-6 flex flex-col gap-2 text-[0.9375rem] text-ink-2">
+                      <span className="flex items-center gap-2">
+                        <Icon name="fi-rr-calendar" className="shrink-0 text-ink-3" /> {longDay(e.date)}
+                      </span>
+                      {e.venue && (
+                        <span className="flex items-center gap-2">
+                          <Icon name="fi-rr-marker" className="shrink-0 text-ink-3" /> {e.venue}
+                        </span>
+                      )}
                     </div>
                     <Link href={`/events/${e.id}`} className="group mt-8 inline-flex items-center justify-center gap-2 rounded-full bg-brand-600 px-6 py-4 text-base font-semibold text-white transition-colors hover:bg-brand-700 md:mt-12">
                       View Event <Icon name="fi-rr-arrow-small-right" className="text-xl transition-transform group-hover:translate-x-0.5" />
