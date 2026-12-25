@@ -185,6 +185,7 @@ export const event = defineType({
           fields: [
             defineField({ name: 'caption', type: 'string', description: 'Optional, shown on the event page' }),
             defineField({ name: 'alt', title: 'Describe the photo', type: 'string', description: 'Read aloud to visitors who use a screen reader' }),
+            defineField({ name: 'group', title: 'Section', type: 'string', description: 'Optional, e.g. Arrivals, On stage, The crowd, Behind the scenes. Photos with the same section can be shown together on the event page' }),
           ],
         }),
       ],
