@@ -1,15 +1,10 @@
-import Image from 'next/image';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { SitePageHero } from '@/components/layout/site-page-hero';
 import { NewsGrid } from '@/components/media/news-grid';
 import { Reveal } from '@/components/motion/reveal';
-import { Icon } from '@/components/ui/icon';
+import { EventCards } from '@/components/events/event-cards';
 import { getEvents } from '@/lib/data';
-import { longDate } from '@/lib/events';
-import { isNewSince } from '@/lib/new-label';
-import type { EventItem } from '@/lib/types';
-import { cn, siteUrl, jsonLdHtml } from '@/lib/utils';
+import { siteUrl, jsonLdHtml } from '@/lib/utils';
 import { PhotoGallery } from '@/components/media/photo-gallery';
 import { getSite } from '@/lib/site';
 
@@ -47,25 +42,9 @@ export default async function EventsPage() {
     <>
       <SitePageHero page="events" />
 
-      <section className="pattern-grid bg-paper section-y">
+      <section className="bg-canvas section-y">
         <div className="mx-auto max-w-[1280px] px-5 md:px-10">
-          <Reveal>
-            <h2 className="text-2xl font-semibold tracking-[-0.01em] text-ink">Upcoming events</h2>
-          </Reveal>
-          {upcoming.length === 0 ? (
-            <p className="mt-6 text-ink-3">There are no upcoming events right now. New dates are announced here and in the news below.</p>
-          ) : (
-            <EventGrid events={upcoming} />
-          )}
-
-          {past.length > 0 && (
-            <>
-              <Reveal>
-                <h2 className="mt-16 text-2xl font-semibold tracking-[-0.01em] text-ink md:mt-20">Past events</h2>
-              </Reveal>
-              <EventGrid events={past} past />
-            </>
-          )}
+          <EventCards upcoming={upcoming} past={past} />
         </div>
       </section>
 
@@ -92,62 +71,5 @@ export default async function EventsPage() {
       <NewsGrid />
       {jsonLd.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />}
     </>
-  );
-}
-
-const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const dateParts = (iso: string) => {
-  const d = new Date(`${iso}T12:00:00Z`);
-  return { month: months[d.getUTCMonth()], day: d.getUTCDate(), year: d.getUTCFullYear(), label: `${months[d.getUTCMonth()]} ${d.getUTCFullYear()}` };
-};
-
-/**
- * Events as a calendar of cards: a picture on the left (a placeholder until the event photos arrive), then the
- * time, the event and a short description, and the date on the right (month, day, year).
- */
-function EventGrid({ events, past = false }: { events: EventItem[]; past?: boolean }) {
-  return (
-    <ul className="mt-6 space-y-3">
-      {events.map((e, i) => {
-        const d = dateParts(e.date);
-        const newMonth = i === 0 || dateParts(events[i - 1].date).label !== d.label;
-        return (
-          <li key={e.id} id={e.id} className="scroll-mt-28">
-            {newMonth && <p className={cn('pb-3 text-base font-semibold text-ink-2', i > 0 && 'pt-6')}>{d.label}</p>}
-            <Reveal delay={Math.min(i, 5) * 0.04}>
-              <Link
-                href={`/events/${e.id}`}
-                aria-label={`${e.title}, ${longDate(e.date)}`}
-                className={cn('group grid grid-cols-[minmax(0,1fr)_auto] gap-4 rounded-lg border border-line bg-paper p-4 transition hover:border-ink/25 hover:shadow-[0_20px_40px_-32px_rgb(11_21_16/0.4)] sm:gap-6 md:gap-8 md:p-5', e.cover && 'sm:grid-cols-[9rem_minmax(0,1fr)_auto] md:grid-cols-[13rem_minmax(0,1fr)_auto]')}
-              >
-                {/* The event's cover photo, when there is one */}
-                {e.cover ? (
-                  <span className="relative col-span-2 block aspect-[16/9] overflow-hidden bg-mist sm:col-span-1 sm:aspect-[4/3.6]">
-                    <Image src={e.cover} alt="" fill sizes="(min-width: 768px) 13rem, (min-width: 640px) 9rem, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
-                  </span>
-                ) : null}
-                <span className="flex min-w-0 flex-col justify-center py-1">
-                  <span className="flex items-center gap-2 text-[0.9375rem] text-ink-2">
-                    <Icon name="fi-rr-clock" className="shrink-0 text-ink-3" /> {e.time}
-                    {/* Added in the Studio in the last month */}
-                    {isNewSince(e.createdAt) && <span className="ml-1 bg-signal px-2 py-0.5 text-[0.6875rem] font-bold uppercase tracking-[0.08em] text-white">New</span>}
-                  </span>
-                  <span className="mt-2 text-[clamp(1.25rem,1.1rem+0.5vw,1.625rem)] font-bold leading-snug tracking-[-0.02em] text-ink">{e.title}</span>
-                  <span className="no-justify mt-2 line-clamp-2 text-base leading-relaxed text-ink-3">{e.body}</span>
-                  <span className="mt-3 flex items-center gap-2 text-sm text-ink-3">
-                    <Icon name="fi-rr-marker" className="shrink-0" /> <span className="truncate">{e.venue}</span>
-                  </span>
-                </span>
-                <span className="flex min-w-[5.5rem] flex-col items-center justify-center border-l border-line pl-4 text-center sm:pl-6 md:min-w-[8rem] md:pl-8">
-                  <span className="text-lg text-ink-2 md:text-2xl">{d.month}</span>
-                  <span className={cn('text-[2.75rem] font-bold leading-none tracking-[-0.03em] md:text-[3.75rem]', !past && i === 0 ? 'text-signal' : 'text-ink')}>{d.day}</span>
-                  <span className="text-lg text-ink-2 md:text-2xl">{d.year}</span>
-                </span>
-              </Link>
-            </Reveal>
-          </li>
-        );
-      })}
-    </ul>
   );
 }
