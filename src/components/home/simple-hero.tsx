@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { HeroSlides } from '@/components/home/hero-slides';
+import { christmasSlideOn } from '@/lib/christmas';
 import { LogoMark } from '@/components/layout/logo';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
@@ -65,6 +66,8 @@ export async function SimpleHero({ design = heroDesign }: { design?: HeroDesign 
       <HeroDesignLayer design={design} />
       {/* Slides: the company first, then the large equipment, one at a time */}
       <HeroSlides
+        // Over the festive season the page is sent with the Christmas slide already in place, so nothing swaps on load
+        festive={christmasSlideOn(Date.now())}
         media={heroMedia}
         mediaOnly={heroMediaOnly}
         intro={

@@ -28,5 +28,7 @@ const watch = (el: Element) => {
 export function Reveal({ delay = 0, y = 16, style, ...props }: React.HTMLAttributes<HTMLDivElement> & { delay?: number; y?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => (ref.current ? watch(ref.current) : undefined), []);
-  return <div ref={ref} data-reveal="" style={{ '--reveal-delay': `${delay}s`, '--reveal-y': `${y}px`, ...style } as React.CSSProperties} {...props} />;
+  // suppressHydrationWarning: the early script in the layout (revealNowScript) marks what is already on screen as
+  // shown before React starts, so it never fades in late; that added attribute is expected
+  return <div ref={ref} data-reveal="" suppressHydrationWarning style={{ '--reveal-delay': `${delay}s`, '--reveal-y': `${y}px`, ...style } as React.CSSProperties} {...props} />;
 }
