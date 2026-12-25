@@ -114,4 +114,6 @@ export interface EventPhoto {
   src: string;
   alt?: string;
   caption?: string;
+  /** The part of the day it shows (Studio: Section), e.g. Arrivals or On stage: the gallery's filters. */
+  group?: string;
 }

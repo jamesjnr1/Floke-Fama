@@ -7,39 +7,69 @@ import { Icon } from '@/components/ui/icon';
 import type { EventPhoto } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
+/** How many photos show at first, and how many more each "Load more photos" adds. */
+const STEP = 12;
+
 /**
- * Photos from an event as a mosaic: the first photo large, with four (or five) around it; any beyond show as "+N more". Any photo opens a full-screen viewer: arrows, the keyboard (← → Esc) or a swipe move through them.
+ * Photos from an event: filter pills by part of the day (when the photos have sections in the Studio), then the photos
+ * in three columns as tall rounded cards, each with an expand button. Any photo opens a full-screen viewer: arrows, the
+ * keyboard (← → Esc) or a swipe move through the photos in view. "Load more photos" adds the next twelve.
  */
 export function EventGallery({ photos, title }: { photos: EventPhoto[]; title: string }) {
+  const groups = Array.from(new Set(photos.map((p) => p.group?.trim()).filter((g): g is string => !!g)));
+  const [group, setGroup] = useState<string | null>(null);
+  const [count, setCount] = useState(STEP);
   const [open, setOpen] = useState<number | null>(null);
-  // Six photos: one large with two beside it and three below (three columns); five: one large with four around it
-  const six = photos.length >= 6;
-  const shown = photos.slice(0, six ? 6 : 5);
-  const more = photos.length - shown.length;
+  const list = group ? photos.filter((p) => p.group?.trim() === group) : photos;
+  const shown = list.slice(0, count);
   const alt = (p: EventPhoto, i: number) => p.alt || `${title}, photo ${i + 1}`;
 
   return (
     <>
-      <ul aria-label={`Photos from ${title}`} className={cn('grid grid-cols-2 gap-2 md:gap-3', six ? 'md:grid-cols-3' : 'md:grid-cols-4 md:grid-rows-2')}>
+      {groups.length > 0 && (
+        <div role="group" aria-label="Show photos" className="mb-8 flex flex-wrap gap-2.5">
+          {[null, ...groups].map((g) => (
+            <button
+              key={g ?? 'all'}
+              type="button"
+              aria-pressed={group === g}
+              onClick={() => {
+                setGroup(g);
+                setCount(STEP);
+              }}
+              className={cn('rounded-full border px-5 py-2.5 text-[0.9375rem] font-medium transition-colors', group === g ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-paper text-ink hover:border-ink/30')}
+            >
+              {g ?? 'All'}
+            </button>
+          ))}
+        </div>
+      )}
+      <ul aria-label={`Photos from ${title}`} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
         {shown.map((p, i) => (
-          <li key={`${p.src}-${i}`} className={cn(i === 0 && 'col-span-2 md:row-span-2', shown.length === 2 && i === 1 && 'col-span-2', i > 0 && i === shown.length - 1 && shown.length % 2 === 0 && 'col-span-2 md:col-span-1')}>
+          <li key={`${p.src}-${i}`}>
             <button
               type="button"
               onClick={() => setOpen(i)}
-              aria-label={`Open photo ${i + 1} of ${photos.length}: ${alt(p, i)}`}
-              className={cn('group relative block w-full overflow-hidden bg-mist', i === 0 ? 'aspect-[4/3] md:aspect-auto md:h-full md:min-h-[420px]' : i === shown.length - 1 && shown.length % 2 === 0 ? 'aspect-[4/3] max-md:aspect-[16/9]' : 'aspect-[4/3]')}
+              aria-label={`Open photo ${i + 1} of ${list.length}: ${alt(p, i)}`}
+              className="group relative block aspect-[4/5] w-full overflow-hidden rounded-[24px] bg-mist"
             >
-              <Image src={p.src} alt={alt(p, i)} fill sizes={i === 0 ? '(min-width: 768px) 66vw, 100vw' : '(min-width: 768px) 33vw, 50vw'} className="object-cover transition-transform duration-700 ease-out-expo group-hover:scale-[1.04]" />
-              <span aria-hidden className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/10" />
-              {i === shown.length - 1 && more > 0 && (
-                <span className="absolute inset-0 grid place-items-center bg-black/55 text-2xl font-bold text-white">+{more} more</span>
-              )}
+              <Image src={p.src} alt={alt(p, i)} fill sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-700 ease-out-expo group-hover:scale-[1.03]" />
+              <span aria-hidden className="absolute bottom-4 right-4 grid size-11 place-items-center rounded-full bg-white text-lg text-ink shadow-[0_4px_14px_rgb(0_0_0/0.18)] transition-transform group-hover:scale-105">
+                <Icon name="fi-rr-expand-arrows" />
+              </span>
             </button>
             {p.caption && <p className="mt-2 text-sm leading-snug text-ink-3">{p.caption}</p>}
           </li>
         ))}
       </ul>
-      {open !== null && <Viewer photos={photos} start={open} title={title} onClose={() => setOpen(null)} />}
+      {list.length > shown.length && (
+        <div className="mt-10 flex justify-center">
+          <button type="button" onClick={() => setCount((c) => c + STEP)} className="rounded-full border border-line bg-paper px-7 py-3.5 text-base font-medium text-ink transition-colors hover:border-ink/30">
+            Load more photos
+          </button>
+        </div>
+      )}
+      {open !== null && <Viewer photos={list} start={open} title={title} onClose={() => setOpen(null)} />}
     </>
   );
 }
