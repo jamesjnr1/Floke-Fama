@@ -66,14 +66,17 @@ const buildSlides = (media: HeroMedia[], mediaOnly: boolean): Slide[] => [
  * themselves; hovering or focusing the hero holds the slide, and with reduced motion nothing moves on by itself.
  * Swipe on touch screens, or use the chevrons at the sides (the first slide has only next).
  */
-export function HeroSlides({ intro, media = [], mediaOnly = false }: { intro: React.ReactNode; media?: HeroMedia[]; mediaOnly?: boolean }) {
-  const [slides, setSlides] = useState(() => buildSlides(media, mediaOnly));
+export function HeroSlides({ intro, media = [], mediaOnly = false, festive = false }: { intro: React.ReactNode; media?: HeroMedia[]; mediaOnly?: boolean; festive?: boolean }) {
   // Over the festive season (25 December to Epiphany, lib/christmas.ts) the hero is the Christmas slide alone; the other
-  // slides come back after it. Set after the page has loaded, by the visitor's clock, so a cached page still changes on
-  // the day.
+  // slides come back after it. The server already sends the page that way (`festive`), so nothing swaps on load; the
+  // visitor's clock then confirms it, so a page cached across the start or the end still changes on the day.
+  const christmasOnly = (): Slide[] => [{ key: 'christmas', label: greeting().title, kind: 'christmas' }];
+  const [slides, setSlides] = useState<Slide[]>(() => (festive ? christmasOnly() : buildSlides(media, mediaOnly)));
   useEffect(() => {
-    if (!christmasSlideOn(Date.now(), document.cookie.split('; ').includes(`${PREVIEW_COOKIE}=1`))) return;
-    setSlides([{ key: 'christmas', label: greeting().title, kind: 'christmas' }]);
+    const on = christmasSlideOn(Date.now(), document.cookie.split('; ').includes(`${PREVIEW_COOKIE}=1`));
+    if (on && !festive) setSlides(christmasOnly());
+    if (!on && festive) setSlides(buildSlides(media, mediaOnly));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [index, setIndex] = useState(0);
   const [held, setHeld] = useState(false);
@@ -297,7 +300,7 @@ function ProductsSlide({ pair }: { pair: [Product, Product] }) {
 
 /** The Christmas flyer in full on its cream background, with a short greeting and a link to the Christmas page. */
 function ChristmasSlide() {
-  // Drawn only after the page has loaded (the slide is added by the visitor's clock), so the date is read here
+  // Christmas words until 31 December, New Year words from 1 January (lib/christmas.ts)
   const g = greeting();
   return (
     <div className="flex w-full self-stretch">
@@ -320,7 +323,7 @@ function ChristmasSlide() {
           </Link>
         </div>
         <Link href={CHRISTMAS_HREF} aria-label={g.link.replace('Read', 'Open')} style={{ aspectRatio: `${g.flyer.width} / ${g.flyer.height}` }} className="relative order-1 mx-auto block h-[300px] shadow-[0_30px_60px_-30px_rgb(80_55_20/0.45)] sm:h-[360px] lg:order-2 lg:h-[min(48vh,420px)]">
-          <Image src={g.flyer.src} alt={g.flyer.alt} fill quality={92} sizes="(min-width: 1024px) 720px, 600px" className="object-contain" />
+          <Image src={g.flyer.src} alt={g.flyer.alt} fill priority quality={92} sizes="(min-width: 1024px) 720px, 600px" className="object-contain" />
         </Link>
       </div>
     </div>
